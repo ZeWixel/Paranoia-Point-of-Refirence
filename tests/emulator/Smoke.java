@@ -87,7 +87,20 @@ public final class Smoke {
         long deadline = System.currentTimeMillis() + 3000;
         while (field(game, "storyMessage") == null && System.currentTimeMillis() < deadline) Thread.sleep(50);
         check("RADIO: THEY ARE CLOSE.".equals(field(game, "storyMessage")), "Location script did not fire: " + field(game, "storyMessage"));
-        System.out.println("PASS: startup, 3D scene, pause, developer mode, input and location script");
+        check(field(game, "storyText") != null, "Radio subtitle not laid out");
+        // Fire the second trigger while the first dialogue is still on screen.
+        position.getClass().getMethod("set", Integer.TYPE, Integer.TYPE, Integer.TYPE)
+                .invoke(position, Integer.valueOf(63547), Integer.valueOf(-7550), Integer.valueOf(38427));
+        long untilSecond = System.currentTimeMillis() + 18000;
+        boolean sawReply = false, sawNextTrigger = false;
+        while (System.currentTimeMillis() < untilSecond && !sawNextTrigger) {
+            String message = (String)field(game, "storyMessage");
+            if ("SOLDIER: I HEAR THEM.".equals(message)) sawReply = true;
+            if ("RADIO: KEEP MOVING.".equals(message)) sawNextTrigger = true;
+            Thread.sleep(50);
+        }
+        check(sawReply && sawNextTrigger, "Queued radio pages were lost or out of order");
+        System.out.println("PASS: startup, 3D scene, pause, developer mode, input and queued location dialogue");
         System.exit(0);
     }
 }

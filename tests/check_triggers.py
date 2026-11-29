@@ -20,3 +20,22 @@ for level in range(1, 7):
         for language, values in languages.items():
             assert values.get(key), (level, key, language)
 print('Scenario resources validated')
+
+# Short dialogue pages must use available bitmap glyphs and fit narrow screens.
+for language, values in languages.items():
+    font_name = 'ru' if language == 'russian' else 'en'
+    config = dict(line.split('=', 1) for line in (Path('res') / (font_name + '_font.txt')).read_text(encoding='utf-8').splitlines() if '=' in line)
+    glyphs, coords = config['CHARS'], [int(x) for x in config['COORDS'].split(',')]
+    widths = {glyph: coords[i+1] - coords[i] for i, glyph in enumerate(glyphs)}
+    widths[' '] = int(config['SPACE'])
+    if font_name == 'ru': widths['Й'], widths['Ё'] = widths['И'], widths['Е']
+    for key, script in values.items():
+        if not key.startswith('RADIO_'): continue
+        for page in script.split('|'):
+            assert page.strip(), (language, key, 'empty dialogue page')
+            for line in page.split('*'):
+                assert all(ch in widths for ch in line), (language, key, 'unsupported glyph')
+                # Conservative bound for 128px screens: no individual word may overflow.
+                for word in line.split():
+                    assert sum(widths[ch] for ch in word) <= 118, (language, key, word)
+print('Radio dialogue glyphs and narrow-screen word widths validated')

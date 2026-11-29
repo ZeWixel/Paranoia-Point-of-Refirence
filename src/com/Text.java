@@ -22,7 +22,10 @@ public final class Text {
       this.width = width;
       this.height = height;
       str = deleteCR(str);
-      this.fillLines(str, this.lines);
+      final Font metricsFont = font;
+      this.lines = TextLayout.wrap(str, width, new TextLayout.Metrics() {
+         public int width(char c) { return metricsFont.charWidth(c); }
+      });
       this.y = hSpace;
    }
 
@@ -45,47 +48,6 @@ public final class Text {
       }
 
       return var2.toString();
-   }
-
-   private void fillLines(String str, Vector lines) {
-      int var3 = 0;
-      int var4 = 0;
-      int var5 = -1;
-      int var6 = 0;
-
-      while(var6 < str.length()) {
-         char var7;
-         if((var7 = str.charAt(var6)) == 32) { // 32 - пробел
-            var5 = var6;
-         }
-
-         if(var7 != 10 && var3 + this.font.charWidth(var7) <= this.width) { // 10 - символ LF (перевод строки) 
-            var3 += this.font.charWidth(var7);
-            ++var6;
-         } else {
-            int var8 = var4;
-            if(var7 == 10) {
-               var8 = var6++;
-            } else if(var3 + this.font.charWidth(var7) > this.width) {
-               if(var5 != -1) {
-                  var8 = var5;
-                  var6 = var5;
-               } else {
-                  var8 = var6;
-               }
-            }
-
-            String var9 = str.substring(var4, var8);
-            lines.addElement(var9);
-            var3 = 0;
-            var4 = var6;
-         }
-      }
-
-      if(var4 < str.length()) {
-         lines.addElement(str.substring(var4, str.length()));
-      }
-
    }
 
    public final void draw(Graphics g) {
@@ -123,6 +85,6 @@ public final class Text {
    }
 
    public final void setCentreAlign(boolean flag) {
-      this.centreAlign = true;
+      this.centreAlign = flag;
    }
 }
