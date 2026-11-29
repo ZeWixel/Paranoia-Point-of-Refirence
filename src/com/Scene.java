@@ -25,19 +25,28 @@ public class Scene {
     private Scenario scenario = new Scenario(null);
     private int scenarioEvent;
     private ExitGate exitGate = new ExitGate(false);
+    private TestDoor testDoor;
+    private Vector3D interactionPoint;
+
+    void setTestDoor(String model, String texture) {
+        if (model != null && model.length() > 0) {
+            testDoor = new TestDoor(model, texture);
+            interactionPoint = new Vector3D(0, 0, -7000);
+        }
+    }
 
     void setExitInteraction(boolean enabled) { exitGate = new ExitGate(enabled); }
 
     boolean canInteractWithExit(Player player) {
         if (!exitGate.requiresInteraction() || exitGate.isActivated() || player.isDead()) return false;
         Vector3D p = player.getCharacter().getPosition();
-        Vector3D e = finish.point;
+        Vector3D e = interactionPoint == null ? finish.point : interactionPoint;
         return PickupRules.near(e.x, e.y, e.z, p.x, p.y, p.z);
     }
 
     void interact(Player player) {
         Vector3D p = player.getCharacter().getPosition();
-        Vector3D e = finish.point;
+        Vector3D e = interactionPoint == null ? finish.point : interactionPoint;
         exitGate.interact(!player.isDead(), p.x, p.y, p.z, e.x, e.y, e.z);
     }
 
@@ -104,6 +113,7 @@ public class Scene {
         scenario.reset();
         scenarioEvent = 0;
         exitGate.reset();
+        if (testDoor != null) testDoor.reset();
 		this.frame = 0;
 		this.enemy_count = 0;
 		this.part = -1;
@@ -112,6 +122,7 @@ public class Scene {
 	public final void destroy() {
         for (int i = 0; i < pickups.length; i++) pickups[i].destroy();
         pickups = null;
+        if (testDoor != null) { testDoor.destroy(); testDoor = null; }
 		this.g3d.destroy();
 		this.g3d = null;
 		this.house.destroy();
@@ -176,6 +187,7 @@ public class Scene {
 		g3d.prepareRender(g, x, y);
         int visibleRooms = this.house.render(this.g3d, part, camPos);
         this.g3d.setClip(0, 0, this.g3d.getWidth(), this.g3d.getHeight());
+        if (testDoor != null && part >= 0) testDoor.render(this.g3d);
         for (int i = 0; i < pickups.length; i++) pickups[i].render(this.g3d, part);
         return visibleRooms;
 	}
@@ -351,6 +363,7 @@ public class Scene {
 			var25.update(var4);
 		}
 
+        if (testDoor != null) testDoor.update(exitGate.isActivated(), player);
         for (int i = 0; i < pickups.length; i++) {
             if (pickups[i].collect(player)) pickupMessage = pickups[i].type;
         }
@@ -379,7 +392,8 @@ public class Scene {
 
 	public final boolean isLevelCompleted(Player player) {
         if (player.isDead()) return false;
-        if (exitGate.requiresInteraction()) return exitGate.isActivated() && this.isWinner(player);
+        if (exitGate.requiresInteraction() && testDoor == null) return exitGate.isActivated() && this.isWinner(player);
+        if (testDoor != null && !testDoor.isOpen()) return false;
 		Character var3;
 		Vector3D var4 = (var3 = player.getCharacter()).getPosition();
 		Vector3D var2 = this.finish.point;

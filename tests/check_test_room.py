@@ -28,10 +28,10 @@ for face in range(count//4):
     ac = tuple(c[i]-a[i] for i in range(3))
     normal = (ab[1]*ac[2]-ab[2]*ac[1], ab[2]*ac[0]-ab[0]*ac[2], ab[0]*ac[1]-ab[1]*ac[0])
     if all(p[1] == 0 for p in points): expected = (0,1,0)
-    elif all(p[1] == 3600 for p in points): expected = (0,-1,0)
-    elif all(p[0] == -5000 for p in points): expected = (1,0,0)
-    elif all(p[0] == 5000 for p in points): expected = (-1,0,0)
-    elif all(p[2] in (-8000,-7970) for p in points): expected = (0,0,1)
+    elif all(p[1] in (2800, 3600) for p in points) and len({p[1] for p in points}) == 1: expected = (0,-1,0)
+    elif all(p[0] in (-5000, -1100) for p in points) and len({p[0] for p in points}) == 1: expected = (1,0,0)
+    elif all(p[0] in (5000, 1100) for p in points) and len({p[0] for p in points}) == 1: expected = (-1,0,0)
+    elif all(p[2] in (-8000,-12000) for p in points): expected = (0,0,1)
     elif all(p[2] == 8000 for p in points): expected = (0,0,-1)
     elif all(p[2] == -3500 for p in points): expected = (0,0,1)
     elif all(p[2] == -4500 for p in points): expected = (0,0,-1)
@@ -50,3 +50,31 @@ for face in range(count//4):
     assert abs(u_world*124-u_uv*2000) < 2000, ('U texel density', face)
     assert abs(v_world*124-v_uv*2000) < 2000, ('V texel density', face)
 print('Test room winding and square uniform texel density verified')
+# The separately-rendered, sliding door is planar in Z and uses compact byte
+# positions on that axis. Verify its front faces and UV density too.
+door = (Path('res') / 'test_door.3d2').read_bytes()
+assert door[:4] == b'3D2\0'
+off = 4 + struct.calcsize('>Hff6hH')
+flags, *bounds, count = struct.unpack_from('>I6hH', door, off)
+assert flags == 2 and 0 < count < 256 and count % 4 == 0
+off += struct.calcsize('>I6hH')
+dverts = []
+for i in range(count):
+    x, y, z = struct.unpack_from('>hhb', door, off)
+    off += 5
+    dverts.append((x, y, z + bounds[2] + 128))
+duvs = [struct.unpack_from('>2h', door, off + i*4) for i in range(count)]
+off += count*4
+q, tri, groups, gq, gt = struct.unpack_from('>HHHHH', door, off)
+off += 10
+assert (q, tri, groups, gq, gt) == (0, count//2, 1, 0, count//2)
+for i in range(count//4):
+    a, b, c, d = dverts[i*4:i*4+4]
+    normal_z = (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0])
+    assert normal_z > 0 and a[2] == b[2] == c[2] == d[2] == -7970
+    uv = duvs[i*4:i*4+4]
+    uw = sum(abs(d[j]-a[j]) for j in range(3))
+    vw = sum(abs(b[j]-a[j]) for j in range(3))
+    assert abs(uw*124-abs(uv[3][0]-uv[0][0])*2000) < 2000
+    assert abs(vw*124-abs(uv[1][1]-uv[0][1])*2000) < 2000
+print('Sliding door winding and square texel density verified')

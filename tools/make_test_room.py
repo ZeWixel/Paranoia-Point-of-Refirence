@@ -81,10 +81,17 @@ def geometry():
     quad([(-5000,3600,8000),(-5000,3600,-8000),(5000,3600,-8000),(5000,3600,8000)], 0)
     quad([(-5000,0,8000),(-5000,3600,8000),(-5000,3600,-8000),(-5000,0,-8000)], 0, True)
     quad([(5000,0,-8000),(5000,3600,-8000),(5000,3600,8000),(5000,0,8000)], 0, True)
-    quad([(-5000,0,-8000),(-5000,3600,-8000),(5000,3600,-8000),(5000,0,-8000)], 0, True)
+    # End wall around a real opening. The passage is 2200 units wide.
+    quad([(-5000,0,-8000),(-5000,3600,-8000),(-1100,3600,-8000),(-1100,0,-8000)], 0, True)
+    quad([(1100,0,-8000),(1100,3600,-8000),(5000,3600,-8000),(5000,0,-8000)], 0, True)
+    quad([(-1100,2800,-8000),(-1100,3600,-8000),(1100,3600,-8000),(1100,2800,-8000)], 0, True)
+    # Short passage behind the door, with inward-facing surfaces.
+    quad([(-1100,0,-12000),(-1100,0,-8000),(1100,0,-8000),(1100,0,-12000)], 3)
+    quad([(-1100,2800,-8000),(-1100,2800,-12000),(1100,2800,-12000),(1100,2800,-8000)], 0)
+    quad([(-1100,0,-8000),(-1100,2800,-8000),(-1100,2800,-12000),(-1100,0,-12000)], 0, True)
+    quad([(1100,0,-12000),(1100,2800,-12000),(1100,2800,-8000),(1100,0,-8000)], 0, True)
+    quad([(-1100,0,-12000),(-1100,2800,-12000),(1100,2800,-12000),(1100,0,-12000)], 0, True)
     quad([(5000,0,8000),(5000,3600,8000),(-5000,3600,8000),(-5000,0,8000)], 0, True)
-    # Door is a decorative panel just in front of the end wall, not yet interactive.
-    quad([(-1000,0,-7970),(-1000,2000,-7970),(1000,2000,-7970),(1000,0,-7970)], 1, True)
     # An angular barrel, with solid sides and top for collision.
     x0,x1,z0,z1,y = 2300,3300,-4500,-3500,1400
     quad([(x0,0,z1),(x0,y,z1),(x1,y,z1),(x1,0,z1)], 2, True)
@@ -92,21 +99,30 @@ def geometry():
     quad([(x0,0,z0),(x0,y,z0),(x0,y,z1),(x0,0,z1)], 2, True)
     quad([(x1,0,z1),(x1,y,z1),(x1,y,z0),(x1,0,z0)], 2, True)
     quad([(x0,y,z1),(x0,y,z0),(x1,y,z0),(x1,y,z1)], 2, True)
-    assert len(verts) <= 32767
-    lo = tuple(min(v[i] for v in verts) for i in range(3))
-    hi = tuple(max(v[i] for v in verts) for i in range(3))
-    assert all(hi[i] - lo[i] >= 256 for i in range(3))
-    data = bytearray(b'3D2\0')
-    data += struct.pack('>Hff6hH', 0, 256.0, 256.0, *lo, *hi, 1)
-    data += struct.pack('>I6hH', 2, *lo, *hi, len(verts)) # UVs, short components
-    for p in verts: data += struct.pack('>3h', *p)
-    for uv in uvs: data += struct.pack('>2h', *uv)
-    data += struct.pack('>HHHHH', 0, len(tris), 1, 0, len(tris))
-    for tri in tris:
-        data += bytes(tri) if len(verts) <= 256 else struct.pack('>3H', *tri)
-    (RES / 'test_room.3d2').write_bytes(data)
+    def write_mesh(filename):
+        assert len(verts) <= 32767
+        lo = tuple(min(v[i] for v in verts) for i in range(3))
+        hi = tuple(max(v[i] for v in verts) for i in range(3))
+        byte_axes = [hi[i] - lo[i] < 256 for i in range(3)]
+        data = bytearray(b'3D2\0')
+        data += struct.pack('>Hff6hH', 0, 256.0, 256.0, *lo, *hi, 1)
+        data += struct.pack('>I6hH', 2, *lo, *hi, len(verts))
+        for point in verts:
+            for i, value in enumerate(point):
+                data += struct.pack('>b', value - lo[i] - 128) if byte_axes[i] else struct.pack('>h', value)
+        for uv in uvs: data += struct.pack('>2h', *uv)
+        data += struct.pack('>HHHHH', 0, len(tris), 1, 0, len(tris))
+        for tri in tris:
+            data += bytes(tri) if len(verts) <= 256 else struct.pack('>3H', *tri)
+        (RES / filename).write_bytes(data)
+
+    write_mesh('test_room.3d2')
+    verts[:], uvs[:], tris[:] = [], [], []
+    # Separate moving panel, originally located just inside the room.
+    quad([(-1100,0,-7970),(-1100,2800,-7970),(1100,2800,-7970),(1100,0,-7970)], 1, True)
+    write_mesh('test_door.3d2')
 
 if __name__ == '__main__':
     atlas()
     geometry()
-    print('Generated res/test_room.3d2 and res/test_room.bmp')
+    print('Generated test room, sliding door and texture atlas')

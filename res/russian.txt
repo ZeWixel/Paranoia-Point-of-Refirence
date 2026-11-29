@@ -46,4 +46,4 @@ RADIO_3_2=пюжхъ: мюидх днйслемрш.
 
 TEST_ROOM=реяр йнлмюрш
 DEBUG_MENU=нркюдйю
-INTERACT_EXIT=гбегднвйю: бшунд
+INTERACT_EXIT=гбегднвйю: нрйпшрэ

@@ -44,6 +44,7 @@ public class Respawn {
 		
 		Scene scene = new Scene(width, height, house, start, finish, spawnPoints, enemyCount, spawnFrequency);
         scene.setExitInteraction("1".equals(ini.getString("EXIT_INTERACT")));
+        scene.setTestDoor(ini.getString("DOOR_MODEL"), ini.getString("WORLD_TEXTURE"));
         scene.setScenario(ini.getString("TRIGGERS"));
         scene.setPickups(readPoints(ini.getString("HEALTH_PICKUPS"), house),
                          readPoints(ini.getString("AMMO_PICKUPS"), house));

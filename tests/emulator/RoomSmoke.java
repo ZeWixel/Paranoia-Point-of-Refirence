@@ -59,14 +59,19 @@ public final class RoomSmoke {
         check(reachesFloor(player), "Player fell through floor");
         key(50, 6000);
         check("com.GameScreen".equals(Mobile.getDisplay().getCurrent().getClass().getName()), "Exit activated without interaction");
+        int closedZ = ((Integer)player.getClass().getMethod("getPosZ").invoke(player)).intValue();
+        check(closedZ >= -7200, "Player crossed the closed door: " + closedZ);
         key(-7, 120); // pause near the exit
         key(42, 120); // interaction is ignored while paused
         check(((Boolean)field(game, "paused")).booleanValue(), "Star closed pause");
         key(-6, 120); // resume
         check("com.GameScreen".equals(Mobile.getDisplay().getCurrent().getClass().getName()), "Exit activated while paused");
-        key(42, 120); // star opens the exit from nearby
+        key(42, 120); // star starts the door animation
+        Thread.sleep(2200);
+        check("com.GameScreen".equals(Mobile.getDisplay().getCurrent().getClass().getName()), "Door opening should not complete level");
+        key(50, 4000); // walk through the opened door to the exit
         screen("com.LevelSelection");
-        System.out.println("PASS: test room loads, floor supports player, movement and interactive exit work");
+        System.out.println("PASS: test room loads, floor supports player, closed door blocks, animation and passage work");
         System.exit(0);
     }
 }
