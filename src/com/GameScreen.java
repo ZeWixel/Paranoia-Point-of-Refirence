@@ -190,6 +190,8 @@ public final class GameScreen extends Canvas implements Runnable {
 			}
         } else if(this.storyFrames > 0 && this.storyMessage != null) {
             this.drawMessage(g, this.storyMessage);
+        } else if(!this.scene.isWinner(this.player)) {
+            this.drawMessage(g, this.main.getGameText$6783a6a7().getString("ELIMINATE_TARGET"));
         } else if(this.scene.canInteractWithExit(this.player)) {
             this.drawMessage(g, this.main.getGameText$6783a6a7().getString("INTERACT_EXIT"));
         } else if(this.pickupFrames > 0) {

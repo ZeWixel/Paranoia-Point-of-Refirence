@@ -43,6 +43,7 @@ public class Respawn {
 		int spawnFrequency = ini.getInt("FREQUENCY");
 		
 		Scene scene = new Scene(width, height, house, start, finish, spawnPoints, enemyCount, spawnFrequency);
+        scene.setRequiredFrags(ini.getInt("REQUIRED_FRAGS"));
         scene.setExitInteraction("1".equals(ini.getString("EXIT_INTERACT")));
         scene.setTestDoor(ini.getString("DOOR_MODEL"), ini.getString("WORLD_TEXTURE"));
         scene.setScenario(ini.getString("TRIGGERS"));

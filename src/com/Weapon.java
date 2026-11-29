@@ -225,7 +225,9 @@ public final class Weapon {
                var7.set(var11.x, var11.y + var10.getHeight(), var11.z);
                int var34 = var10.getRadius();
                long var10000;
-               if(MathUtils.distanceToRay(var7, var5, var6) < var34 * var34) {
+               if(!ShotGeometry.beyondWall(ray.isCollision(), var6.x, var6.y, var6.z,
+                       var7.x - var5.x, var7.y - var5.y, var7.z - var5.z)
+                       && MathUtils.distanceToRay(var7, var5, var6) < var34 * var34) {
                   Vector3D var35;
                   int var12 = (var35 = var7).x - var5.x;
                   int var13 = var35.y - var5.y;

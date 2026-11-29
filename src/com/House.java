@@ -11,6 +11,9 @@ public final class House {
 	private Vector nearRooms = new Vector(); // ? или renderedRooms
 	private Vector reachedPortals = new Vector();
 	private Skybox skybox;
+    private TestDoor testDoor;
+
+    void setTestDoor(TestDoor door) { testDoor = door; }
 	private Vector objects = new Vector(); // из Room
 	
 	private final Ray ray = new Ray();
@@ -112,6 +115,7 @@ public final class House {
 			Room room = (Room) nearRooms.elementAt(i);
 			room.rayCast(ray);
 		}
+        if (testDoor != null) testDoor.rayCast(ray);
 	}
 
 	// ??? максимальное значение y дома (house), которое ниже точки (x,y,z)

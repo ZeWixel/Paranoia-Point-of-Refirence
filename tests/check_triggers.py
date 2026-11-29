@@ -4,7 +4,7 @@ from pathlib import Path
 
 languages = {}
 for lang in ('english', 'russian', 'germany', 'polish'):
-    lines = (Path('res') / (lang + '.txt')).read_bytes().decode('cp1251').splitlines()
+    lines = (Path('res') / (lang + '.txt')).read_bytes().decode('utf-8').splitlines()
     languages[lang] = dict(line.split('=', 1) for line in lines if '=' in line)
 
 for level in range(1, 7):

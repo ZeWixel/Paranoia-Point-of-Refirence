@@ -24,6 +24,8 @@ public class Scene {
     private int pickupMessage;
     private Scenario scenario = new Scenario(null);
     private int scenarioEvent;
+    private int requiredFrags;
+    void setRequiredFrags(int count) { requiredFrags = Math.max(0, count); }
     private ExitGate exitGate = new ExitGate(false);
     private TestDoor testDoor;
     private Vector3D interactionPoint;
@@ -31,6 +33,7 @@ public class Scene {
     void setTestDoor(String model, String texture) {
         if (model != null && model.length() > 0) {
             testDoor = new TestDoor(model, texture);
+            house.setTestDoor(testDoor);
             interactionPoint = new Vector3D(0, 0, -7000);
         }
     }
@@ -88,7 +91,8 @@ public class Scene {
 		
 		this.bots = new Bot[Math.min(max_enemy_count, 5)];
 		
-		if(bots.length > 0) this.bots[0] = new BigZombie(new Vector3D());
+        if (bots.length == 1) this.bots[0] = new Zombie(new Vector3D());
+        else if (bots.length > 1) this.bots[0] = new BigZombie(new Vector3D());
 
 		for(width = 1; width < this.bots.length; ++width) {
 			this.bots[width] = new Zombie(new Vector3D());
@@ -122,7 +126,7 @@ public class Scene {
 	public final void destroy() {
         for (int i = 0; i < pickups.length; i++) pickups[i].destroy();
         pickups = null;
-        if (testDoor != null) { testDoor.destroy(); testDoor = null; }
+        if (testDoor != null) { house.setTestDoor(null); testDoor.destroy(); testDoor = null; }
 		this.g3d.destroy();
 		this.g3d = null;
 		this.house.destroy();
@@ -358,12 +362,15 @@ public class Scene {
 
 		// update
 		for(var24 = 0; var24 < var23.size(); ++var24) {
-			Vector3D var17 = (var25 = (GameObject) var23.elementAt(var24)).getCharacter().getSpeed();
+            var25 = (GameObject) var23.elementAt(var24);
+            int previousZ = var25.getPosZ();
+			Vector3D var17 = var25.getCharacter().getSpeed();
 			var17.y -= 20;
 			var25.update(var4);
+            if (testDoor != null) testDoor.block(var25, previousZ);
 		}
 
-        if (testDoor != null) testDoor.update(exitGate.isActivated(), player);
+        if (testDoor != null) testDoor.update(exitGate.isActivated());
         for (int i = 0; i < pickups.length; i++) {
             if (pickups[i].collect(player)) pickupMessage = pickups[i].type;
         }
@@ -417,6 +424,6 @@ public class Scene {
 	}
 
 	public final boolean isWinner(Player player) {
-		return true;//player.getFrags() >= this.max_enemy_count;
+        return player.getFrags() >= requiredFrags;
 	}
 }

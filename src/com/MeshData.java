@@ -3,6 +3,7 @@ package com;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.Vector;
 import javax.microedition.m3g.Appearance;
 import javax.microedition.m3g.CompositingMode;
@@ -33,36 +34,23 @@ public class MeshData {
 	private short[] verts, pols, polNorms;
 
 	// из ResourceLoader
-	public static String getStringFromResource(String file) {
-		InputStream var1 = null;
-
-		try {
-			var1 = (new Object()).getClass().getResourceAsStream(file);
-			StringBuffer var5 = new StringBuffer();
-
-			int var2;
-			while((var2 = var1.read()) != -1) {
-				if(var2 != 13) {
-					var2 = var2 >= 192 && var2 <= 255 ? var2 + 848 : var2;
-					var5.append((char) var2);
-				}
-			}
-
-			var1.close();
-			return var5.toString();
-		} catch(Exception var4) {
-			System.out.println("ERROR in getStr: " + var4);
-			if(var1 != null) {
-				try {
-					var1.close();
-				} catch(Exception var3) {
-					;
-				}
-			}
-
-			return null;
-		}
-	}
+    public static String getStringFromResource(String file) {
+        InputStream stream = null;
+        try {
+            stream = (new Object()).getClass().getResourceAsStream(file);
+            if (stream == null) throw new IOException("Missing resource " + file);
+            InputStreamReader reader = new InputStreamReader(stream, "UTF-8");
+            StringBuffer out = new StringBuffer();
+            int ch;
+            while ((ch = reader.read()) != -1) if (ch != 13) out.append((char)ch);
+            reader.close();
+            return out.toString();
+        } catch (Exception ex) {
+            System.out.println("ERROR in getStr: " + ex);
+            if (stream != null) try { stream.close(); } catch (Exception ignored) {}
+            return null;
+        }
+    }
 
 	/* Возращает вектор, содержащий фрагменты строки str,
 	 заключенные между друмя символами d или между первым символом в str 
