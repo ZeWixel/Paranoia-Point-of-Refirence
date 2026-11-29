@@ -30,7 +30,8 @@ final class DebugMenu extends GUIScreen {
 			}
 		}
 
-		this.text = new Text(text, var7, var3, var4, var5, main.getFont());
+		// MIME types are Latin even when the selected UI font is Cyrillic.
+		this.text = new Text(text, var7, var3, var4, var5, new Font("/en_font.txt"));
 		this.text.setCentreAlign(true);
 	}
 

@@ -81,6 +81,25 @@ public final class RoomSmoke {
         Object locale = app.getClass().getMethod("getGameText$6783a6a7").invoke(app);
         String missionText = (String)locale.getClass().getMethod("getString", String.class).invoke(locale, "ELIMINATE_TARGET");
         check("УНИЧТОЖЬ ЗАРАЖЕННОГО".equals(missionText), "Russian text was corrupted");
+        // 3D2 animation frames have different indices and UVs: each must render
+        // as its own complete mesh rather than as an invalid morph target.
+        Object sceneForAnimation = field(game, "scene");
+        Object bot = ((Object[])field(sceneForAnimation, "bots"))[0];
+        Object currentAnimation = field(bot, "anim");
+        Class<?> morphType = currentAnimation.getClass();
+        Field meshesField = bot.getClass().getDeclaredField("meshes");
+        meshesField.setAccessible(true);
+        Object meshes = meshesField.get(null);
+        Object animation = morphType.getConstructor(meshes.getClass()).newInstance(meshes);
+        java.lang.reflect.Method getMesh = morphType.getMethod("getMesh");
+        java.lang.reflect.Method setFrame = morphType.getMethod("setFrame", Integer.TYPE);
+        Object first = getMesh.invoke(animation);
+        setFrame.invoke(animation, 1024);
+        check(first != getMesh.invoke(animation), "Second complete frame not selected");
+        setFrame.invoke(animation, 2048);
+        check(first == getMesh.invoke(animation), "Animation did not loop");
+        setFrame.invoke(animation, Integer.MIN_VALUE);
+        check(first == getMesh.invoke(animation), "Overflow frame failed");
         Object player = field(game, "player");
         Object scene = field(game, "scene");
         java.lang.reflect.Method isWinner = scene.getClass().getMethod("isWinner", player.getClass());

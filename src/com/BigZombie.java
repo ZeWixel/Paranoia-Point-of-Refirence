@@ -1,7 +1,6 @@
 package com;
 
 import java.util.Vector;
-import javax.microedition.m3g.Node;
 
 public final class BigZombie extends Bot {
 
@@ -12,7 +11,6 @@ public final class BigZombie extends Bot {
 	
 	private int state = -1;
 	private Morphing anim;
-	private Node mesh;
 	private Player enemy = null;
 	private Vector3D targetPos = new Vector3D();
 
@@ -28,7 +26,6 @@ public final class BigZombie extends Bot {
 
 	public BigZombie(Vector3D pos) {
 		anim = new Morphing(meshes);
-		mesh = anim.getMesh();
 		set(pos);
 	}
 
@@ -59,7 +56,7 @@ public final class BigZombie extends Bot {
 		Character ch = character;
 		Vector3D pos = ch.getPosition();
 		Vector3D rot = ch.getRotation();
-		g3d.addMesh(mesh, pos, rot);
+		g3d.addMesh(anim.getMesh(), pos, rot);
 		//increaseMeshSz(this.anim.getMesh(), 1000);
 		renderBlood(g3d, 1500);
 	}
