@@ -38,15 +38,20 @@ final class DebugMenu extends GUIScreen {
 	protected final void paint(Graphics g) {
 		this.menu.drawBackground(g);
 		this.text.draw(g);
+        this.main.getFont().drawString(g, this.main.getGameText$6783a6a7().getString("TEST_CRAWLER"), 2, 2, 0);
 		this.drawSoftKeys(g);
 	}
 
     protected final void onLeftSoftKey() { onKey5(); }
 
-    protected final void onKey5() {
+    protected final void onKey5() { startTest("/test_room.txt"); }
+
+    protected final void onKey6() { startTest("/test_crawler.txt"); }
+
+    private void startTest(String file) {
         this.menu.destroy();
         this.destroy();
-        GameScreen screen = new GameScreen(this.main, "/test_room.txt", 0, null);
+        GameScreen screen = new GameScreen(this.main, file, 0, null);
         screen.start();
         this.main.setCurrent(screen);
         screen.repaint();

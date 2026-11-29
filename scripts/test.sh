@@ -15,3 +15,5 @@ mkdir -p build/tests
 python3 tests/check_story.py
 python3 tests/check_triggers.py
 python3 tests/check_test_room.py
+
+python3 tests/check_crawler.py

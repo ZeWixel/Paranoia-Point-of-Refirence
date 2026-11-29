@@ -63,7 +63,8 @@ public final class Player extends GameObject {
    public final void update(Scene scene) {
       super.update(scene);
       GameObject var2;
-      if((var2 = this.arsenal.currentWeapon().update(scene.getHouse(), this)) instanceof Zombie) {
+      var2 = this.arsenal.currentWeapon().update(scene.getHouse(), this);
+      if(var2 instanceof Zombie || var2 instanceof Crawler) {
          this.money += 10;
       }
 

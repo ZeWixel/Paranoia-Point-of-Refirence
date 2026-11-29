@@ -50,3 +50,5 @@ INTERACT_EXIT=ЗВЕЗДОЧКА: ОТКРЫТЬ
 
 ELIMINATE_TARGET=УНИЧТОЖЬ ЗАРАЖЕННОГО
 RADIO_0_1=РАЦИЯ: ПУТЬ ЧЕРЕЗ ДВЕРЬ.
+
+TEST_CRAWLER=6: ПОЛЗУН
