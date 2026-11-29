@@ -190,6 +190,8 @@ public final class GameScreen extends Canvas implements Runnable {
 			}
         } else if(this.storyFrames > 0 && this.storyMessage != null) {
             this.drawMessage(g, this.storyMessage);
+        } else if(this.scene.canInteractWithExit(this.player)) {
+            this.drawMessage(g, this.main.getGameText$6783a6a7().getString("INTERACT_EXIT"));
         } else if(this.pickupFrames > 0) {
             this.drawMessage(g, this.main.getGameText$6783a6a7().getString(
                 pickupMessage == PickupRules.HEALTH ? "PICKUP_HEALTH" : "PICKUP_AMMO"));
@@ -297,6 +299,9 @@ public final class GameScreen extends Canvas implements Runnable {
 			this.key = 0;
 			this.stop();
 			this.repaint();
+        } else if(this.key == Canvas.KEY_STAR && !this.player.isDead()) {
+            this.scene.interact(this.player);
+            this.key = 0;
 		} else if(this.key == Canvas.KEY_POUND && !this.player.isDead()) {
 			this.player.getArsenal().nextWeapon(this.scene.getG3D().getWidth(), this.scene.getG3D().getHeight());
 			this.key = 0;

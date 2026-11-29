@@ -21,6 +21,16 @@ public final class RoomSmoke {
     static Object field(Object o, String name) throws Exception {
         Field f = o.getClass().getDeclaredField(name); f.setAccessible(true); return f.get(o);
     }
+    static boolean reachesFloor(Object player) throws Exception {
+        // Rendering temporarily raises the shared position by the player's height.
+        // Sample until an update-side value is visible, not during camera setup.
+        for (int i = 0; i < 40; i++) {
+            int y = ((Integer)player.getClass().getMethod("getPosY").invoke(player)).intValue();
+            if (Math.abs(y) < 300) return true;
+            Thread.sleep(25);
+        }
+        return false;
+    }
     public static void main(String[] args) {
         try { run(args); } catch (Throwable error) { error.printStackTrace(); System.exit(1); }
     }
@@ -36,20 +46,27 @@ public final class RoomSmoke {
         Object player = field(game, "player");
         Thread.sleep(1000);
         int z0 = ((Integer)player.getClass().getMethod("getPosZ").invoke(player)).intValue();
-        int y0 = ((Integer)player.getClass().getMethod("getPosY").invoke(player)).intValue();
-        check(Math.abs(y0) < 300, "Player is not on the floor: " + y0);
+        check(reachesFloor(player), "Player is not on the floor");
         int[] pixels = Mobile.getPlatform().getLcdFrontbuffer().getDataBuffer();
         java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(240,320,java.awt.image.BufferedImage.TYPE_INT_RGB);
         img.setRGB(0,0,240,320,pixels,0,240);
         javax.imageio.ImageIO.write(img, "png", new File(args[1], "test-room.png"));
+        key(42, 120); // star far from the door must do nothing
+        check("com.GameScreen".equals(Mobile.getDisplay().getCurrent().getClass().getName()), "Remote exit activation");
         key(50, 2000); // forward
         int z1 = ((Integer)player.getClass().getMethod("getPosZ").invoke(player)).intValue();
-        int y1 = ((Integer)player.getClass().getMethod("getPosY").invoke(player)).intValue();
         check(z1 < z0 - 1000, "Forward movement failed: " + z0 + " -> " + z1);
-        check(Math.abs(y1) < 300, "Player fell through floor: " + y1);
+        check(reachesFloor(player), "Player fell through floor");
         key(50, 6000);
+        check("com.GameScreen".equals(Mobile.getDisplay().getCurrent().getClass().getName()), "Exit activated without interaction");
+        key(-7, 120); // pause near the exit
+        key(42, 120); // interaction is ignored while paused
+        check(((Boolean)field(game, "paused")).booleanValue(), "Star closed pause");
+        key(-6, 120); // resume
+        check("com.GameScreen".equals(Mobile.getDisplay().getCurrent().getClass().getName()), "Exit activated while paused");
+        key(42, 120); // star opens the exit from nearby
         screen("com.LevelSelection");
-        System.out.println("PASS: test room loads, floor supports player, movement and exit work");
+        System.out.println("PASS: test room loads, floor supports player, movement and interactive exit work");
         System.exit(0);
     }
 }

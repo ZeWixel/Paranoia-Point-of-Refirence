@@ -24,6 +24,22 @@ public class Scene {
     private int pickupMessage;
     private Scenario scenario = new Scenario(null);
     private int scenarioEvent;
+    private ExitGate exitGate = new ExitGate(false);
+
+    void setExitInteraction(boolean enabled) { exitGate = new ExitGate(enabled); }
+
+    boolean canInteractWithExit(Player player) {
+        if (!exitGate.requiresInteraction() || exitGate.isActivated() || player.isDead()) return false;
+        Vector3D p = player.getCharacter().getPosition();
+        Vector3D e = finish.point;
+        return PickupRules.near(e.x, e.y, e.z, p.x, p.y, p.z);
+    }
+
+    void interact(Player player) {
+        Vector3D p = player.getCharacter().getPosition();
+        Vector3D e = finish.point;
+        exitGate.interact(!player.isDead(), p.x, p.y, p.z, e.x, e.y, e.z);
+    }
 
     void setScenario(String definition) { scenario = new Scenario(definition); }
     int takeScenarioEvent() {
@@ -87,6 +103,7 @@ public class Scene {
         pickupMessage = 0;
         scenario.reset();
         scenarioEvent = 0;
+        exitGate.reset();
 		this.frame = 0;
 		this.enemy_count = 0;
 		this.part = -1;
@@ -361,6 +378,8 @@ public class Scene {
 	}
 
 	public final boolean isLevelCompleted(Player player) {
+        if (player.isDead()) return false;
+        if (exitGate.requiresInteraction()) return exitGate.isActivated() && this.isWinner(player);
 		Character var3;
 		Vector3D var4 = (var3 = player.getCharacter()).getPosition();
 		Vector3D var2 = this.finish.point;
