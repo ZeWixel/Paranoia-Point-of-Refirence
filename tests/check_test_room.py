@@ -27,7 +27,11 @@ for face in range(count//4):
     ab = tuple(b[i]-a[i] for i in range(3))
     ac = tuple(c[i]-a[i] for i in range(3))
     normal = (ab[1]*ac[2]-ab[2]*ac[1], ab[2]*ac[0]-ab[0]*ac[2], ab[0]*ac[1]-ab[1]*ac[0])
-    if all(p[1] == 0 for p in points): expected = (0,1,0)
+    barrel = all(2300 <= p[0] <= 3300 and -4500 <= p[2] <= -3500 and 0 <= p[1] <= 1400 for p in points)
+    lid = barrel and all(p[1] == 1400 for p in points)
+    if barrel and not lid:
+        expected = (sum(p[0]-2800 for p in points),0,sum(p[2]+4000 for p in points))
+    elif all(p[1] == 0 for p in points): expected = (0,1,0)
     elif all(p[1] in (2800, 3600) for p in points) and len({p[1] for p in points}) == 1: expected = (0,-1,0)
     elif all(p[0] in (-5000, -1100) for p in points) and len({p[0] for p in points}) == 1: expected = (1,0,0)
     elif all(p[0] in (5000, 1100) for p in points) and len({p[0] for p in points}) == 1: expected = (-1,0,0)
@@ -42,6 +46,7 @@ for face in range(count//4):
     assert sum(normal[i]*expected[i] for i in range(3)) > 0, ('wrong winding', face)
     # A full 62-pixel atlas tile maps to 2000 units in either direction.
     # UVs are in 1/256 units (half atlas pixels); allow one unit of rounding.
+    if lid: continue  # lid fan is not a parallelogram
     tex = uvs[face*4:face*4+4]
     u_world = sum(abs(d[i]-a[i]) for i in range(3))
     v_world = sum(abs(b[i]-a[i]) for i in range(3))
@@ -78,3 +83,14 @@ for i in range(count//4):
     assert abs(uw*124-abs(uv[3][0]-uv[0][0])*2000) < 2000
     assert abs(vw*124-abs(uv[1][1]-uv[0][1])*2000) < 2000
 print('Sliding door winding and square texel density verified')
+
+# Exact drum footprint, six outward sides and a sealed upward lid.
+drum_faces=[]
+for i in range(len(verts)//4):
+    pts=verts[i*4:i*4+4]
+    if all(2300 <= v[0] <= 3300 and -4500 <= v[2] <= -3500 and 0 <= v[1] <= 1400 for v in pts): drum_faces.append(pts)
+sides=[f for f in drum_faces if min(v[1] for v in f)==0 and max(v[1] for v in f)==1400]
+lid=[f for f in drum_faces if all(v[1]==1400 for v in f)]
+assert len(sides)==6 and len(lid)==3
+assert len({(v[0],v[2]) for f in sides for v in f})==6
+print('Six-sided drum and closed lid verified')

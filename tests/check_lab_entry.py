@@ -25,7 +25,12 @@ for i in range(n//4):
     a,b,c,d = verts[i*4:i*4+4]
     ab = tuple(b[j]-a[j] for j in range(3)); ac = tuple(c[j]-a[j] for j in range(3))
     norm = (ab[1]*ac[2]-ab[2]*ac[1], ab[2]*ac[0]-ab[0]*ac[2], ab[0]*ac[1]-ab[1]*ac[0])
-    if a[1] == b[1] == c[1] == d[1]:
+    points=(a,b,c,d)
+    barrel=all(2300 <= v[0] <= 3300 and -4500 <= v[2] <= -3500 and 0 <= v[1] <= 1400 for v in points)
+    lid=barrel and all(v[1] == 1400 for v in points)
+    if barrel and not lid:
+        expected=(sum(v[0]-2800 for v in points),0,sum(v[2]+4000 for v in points))
+    elif a[1] == b[1] == c[1] == d[1]:
         expected = (0, -1 if a[1] in (2790,2800,3590,3600) else 1, 0)
     elif a[0] == b[0] == c[0] == d[0]:
         expected = ((1 if a[0] in (-5000,-4000,-1400,-1100,3300,3500,-2750,3650,8700,-1300,1390) else -1), 0, 0)
@@ -41,6 +46,7 @@ for i in range(n//4):
             assert min(v[1] for v in (a,b,c,d)) >= 2800 or max(v[0] for v in (a,b,c,d)) <= -gap or min(v[0] for v in (a,b,c,d)) >= gap
     else: raise AssertionError(('non-planar face', i))
     assert sum(norm[j]*expected[j] for j in range(3)) > 0, ('winding', i, a, norm, expected)
+    if lid: continue  # lid fan is not a parallelogram
     uv = uvs[i*4:i*4+4]
     assert abs(sum(abs(d[j]-a[j]) for j in range(3))*62-abs(uv[3][0]-uv[0][0])*2000) < 2000
     assert abs(sum(abs(b[j]-a[j]) for j in range(3))*62-abs(uv[1][1]-uv[0][1])*2000) < 2000
@@ -53,3 +59,14 @@ level = dict(line.split('=', 1) for line in Path('res/level1.txt').read_text().s
 assert level['FIXED_ENEMIES'] == 'ZOMBIE,0,0,-3200;CRAWLER,0,0,-28700;'
 assert level['REQUIRED_FRAGS'] == '2' and level['DOOR_TEXTURE'] == '/test_room.bmp'
 print('Lab atlas and two fixed encounter definitions verified')
+
+# Exact drum footprint, six outward sides and a sealed upward lid.
+drum_faces=[]
+for i in range(len(verts)//4):
+    pts=verts[i*4:i*4+4]
+    if all(2300 <= v[0] <= 3300 and -4500 <= v[2] <= -3500 and 0 <= v[1] <= 1400 for v in pts): drum_faces.append(pts)
+sides=[f for f in drum_faces if min(v[1] for v in f)==0 and max(v[1] for v in f)==1400]
+lid=[f for f in drum_faces if all(v[1]==1400 for v in f)]
+assert len(sides)==6 and len(lid)==3
+assert len({(v[0],v[2]) for f in sides for v in f})==6
+print('Six-sided drum and closed lid verified')

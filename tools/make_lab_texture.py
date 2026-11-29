@@ -40,10 +40,9 @@ d.rectangle((1,1,62,62),outline=(19,23,21),width=2)
 d.line((32,2,32,61),fill=(28,32,30),width=2)
 d.rectangle((26,26,28,36),fill=(157,148,119))
 d.rectangle((36,26,38,36),fill=(157,148,119))
-barrel=tinted(floor,(77,57,45),.6,.8)
-d=ImageDraw.Draw(barrel)
-for y in (4,13,48,58): d.line((0,y,63,y),fill=(20,21,19),width=3)
-for x in (3,14,32,51,60): d.line((x,0,x,63),fill=(91,76,59),width=1)
+# Match the rusted drum tile used in the test room atlas.
+# Generate the test atlas first with make_test_room.py, then copy its tile.
+barrel=Image.open(root/'res/test_room.bmp').convert('RGB').crop((0,64,64,128))
 pipe=tinted(wall,(76,78,73),.55,.7)
 d=ImageDraw.Draw(pipe)
 for y in (7,22,37,52):
