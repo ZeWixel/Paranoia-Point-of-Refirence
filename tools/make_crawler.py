@@ -1,73 +1,74 @@
 #!/usr/bin/env python3
-"""Rough prone torso derived from the bundled zombie frames, not a final asset.
+"""Create an original low-poly legless crawler, two alternating crawl poses.
 
-Keep only polygons entirely above the original waist and rotate/compress the
-remaining body into a low silhouette. Frames have independent indices and UVs.
+The independent angular body parts are closed meshes. Coordinates are in world
+units at 256 scale; +Z is forward. No imported zombie geometry is used.
 """
 from pathlib import Path
+import math
 import struct
 
 root = Path(__file__).resolve().parents[1]
-data = (root / 'res/zombie.3d2').read_bytes()
-pos = 4
 
-def read(fmt):
-    global pos
-    values = struct.unpack_from('>' + fmt, data, pos)
-    pos += struct.calcsize('>' + fmt)
-    return values[0] if len(values) == 1 else values
+def mesh(phase):
+    verts,uvs,tris=[],[],[]
+    def quad(points, tile):
+        points=list(reversed(points))  # outward winding for the ring ordering
+        start=len(verts); verts.extend([tuple(round(v) for v in p) for p in points])
+        x=(tile%2)*128+4; y=(tile//2)*128+4
+        uvs.extend([(x,y+120),(x+120,y+120),(x+120,y),(x,y)])
+        tris.extend([(start,start+1,start+2),(start,start+2,start+3)])
+    def segment(a,b,width_a,width_b,height_a,height_b,tile,front=None):
+        # Rectangular cross sections perpendicular to the direction in XZ.
+        dx=b[0]-a[0];dz=b[2]-a[2];length=math.hypot(dx,dz)
+        if not length: dx,dz,length=0,1,1
+        px,pz=dz/length,-dx/length
+        def ring(c,w,h):
+            x,y,z=c
+            return [(x-px*w,y-h,z-pz*w),(x+px*w,y-h,z+pz*w),
+                    (x+px*w,y+h,z+pz*w),(x-px*w,y+h,z-pz*w)]
+        p=ring(a,width_a,height_a);q=ring(b,width_b,height_b)
+        # Closed mesh, facing outwards including both end caps.
+        for i in range(4):
+            j=(i+1)%4
+            quad([p[j],p[i],q[i],q[j]],tile)
+        quad([p[0],p[1],p[2],p[3]],tile)
+        quad([q[3],q[2],q[1],q[0]],tile if front is None else front)
+    # Truncated torso: bloodied waist at the back, clothed chest and neck.
+    segment((0,245,-480),(0,420,145),190,265,175,210,1)
+    segment((0,245,-510),(0,245,-450),190,190,175,175,2)
+    segment((0,440,145),(0,465,250),95,95,90,90,3)
+    # Low forward-facing head: a human face, not the HL2 headcrab.
+    segment((0,490,220),(0,490,450),120,120,150,150,3,0)
+    # Arms reach out and pull alternately. Each is three closed sections.
+    for side in (-1,1):
+        reach=phase*side*120
+        shoulder=(side*225,410,60)
+        elbow=(side*365,170,170+reach//2)
+        wrist=(side*360,80,390+reach)
+        hand=(side*365,65,485+reach)
+        segment(shoulder,elbow,90,75,85,70,1)
+        segment(elbow,wrist,72,55,70,50,1)
+        segment(wrist,hand,65,65,35,30,3)
+        # Three short distinct fingertips, kept above the floor.
+        for finger in (-1,0,1):
+            x=side*365+finger*42
+            segment((x,55,470+reach),(x+finger*8,45,565+reach),15,10,16,12,3)
+    return verts,uvs,tris
 
-version = read('H')
-pos_scale, uv_scale = read('ff')
-read('6h')
-count = read('H')
-assert (version, pos_scale, uv_scale, count) == (0, 256.0, 256.0, 2)
-frames = []
-for frame in range(count):
-    flags = read('I')
-    assert flags == 26
-    bounds = read('6h')
-    byte = [bounds[i+3] - bounds[i] < 256 for i in range(3)]
-    uv_bias = [read('h') + 128 if flags & mask else 0 for mask in (8, 16)]
-    n = read('H')
-    vertices = [tuple(read('b' if b else 'h') + (bounds[i] + 128 if b else 0)
-                      for i, b in enumerate(byte)) for _ in range(n)]
-    uv = [tuple(read('b' if flags & mask else 'h') + uv_bias[i]
-                for i, mask in enumerate((8, 16))) for _ in range(n)]
-    quads, tris, groups = read('HHH')
-    assert groups == 1
-    nq, nt = read('HH')
-    assert (nq, nt) == (quads, tris)
-    indexfmt = 'B' if n <= 256 else 'H'
-    faces = [[read(indexfmt) for _ in range(4)] for _ in range(nq)]
-    faces += [[read(indexfmt) for _ in range(3)] for _ in range(nt)]
-    faces = [face for face in faces if all(vertices[i][1] >= 115 for i in face)]
-    # Swapping Y and Z mirrors the geometry; reverse both strip triangles.
-    faces = [[f[2], f[1], f[0], f[3]] if len(f) == 4 else [f[1], f[0], f[2]] for f in faces]
-    used = sorted(set(i for face in faces for i in face))
-    mapping = {old: new for new, old in enumerate(used)}
-    # Upright Y becomes forward Z; depth becomes low vertical height.
-    transformed = [(vertices[i][0], max(0, (vertices[i][2] + 105) * 3 // 5), vertices[i][1] - 180) for i in used]
-    frames.append((transformed, [uv[i] for i in used], [[mapping[i] for i in f] for f in faces]))
-assert pos == len(data)
-all_vertices = [v for vertices, _, _ in frames for v in vertices]
-lo = tuple(min(v[i] for v in all_vertices) for i in range(3))
-hi = tuple(max(v[i] for v in all_vertices) for i in range(3))
-out = bytearray(b'3D2\0')
-out += struct.pack('>Hff6hH', 0, 256.0, 256.0, *lo, *hi, len(frames))
-for vertices, uv, faces in frames:
-    low = tuple(min(v[i] for v in vertices) for i in range(3))
-    high = tuple(max(v[i] for v in vertices) for i in range(3))
-    axes = [high[i] - low[i] < 256 for i in range(3)]
-    out += struct.pack('>I6hH', 2, *low, *high, len(vertices))
-    for v in vertices:
-        for i in range(3):
-            out += struct.pack('>b', v[i] - low[i] - 128) if axes[i] else struct.pack('>h', v[i])
-    for tex in uv: out += struct.pack('>2h', *tex)
-    q = [f for f in faces if len(f) == 4]
-    t = [f for f in faces if len(f) == 3]
-    out += struct.pack('>HHHHH', len(q), len(t), 1, len(q), len(t))
-    for face in q + t:
-        for index in face: out += struct.pack('>B' if len(vertices) <= 256 else '>H', index)
-(root / 'res/crawler.3d2').write_bytes(out)
-print('Generated experimental crawler:', [(len(v), len(f)) for v, _, f in frames])
+frames=[mesh(-1),mesh(1)]
+allv=[v for verts,_,_ in frames for v in verts]
+lo=tuple(min(v[i] for v in allv) for i in range(3)); hi=tuple(max(v[i] for v in allv) for i in range(3))
+out=bytearray(b'3D2\0')+struct.pack('>Hff6hH',0,256.,256.,*lo,*hi,len(frames))
+for verts,uvs,tris in frames:
+    low=tuple(min(v[i] for v in verts) for i in range(3)); high=tuple(max(v[i] for v in verts) for i in range(3))
+    axes=[high[i]-low[i]<256 for i in range(3)]
+    out+=struct.pack('>I6hH',2,*low,*high,len(verts))
+    for v in verts:
+        for i in range(3): out+=struct.pack('>b',v[i]-low[i]-128) if axes[i] else struct.pack('>h',v[i])
+    for uv in uvs: out+=struct.pack('>2h',*uv)
+    out+=struct.pack('>HHHHH',0,len(tris),1,0,len(tris))
+    for tri in tris:
+        for index in tri: out+=struct.pack('>B' if len(verts)<=256 else '>H',index)
+(root/'res/crawler.3d2').write_bytes(out)
+print('Generated original legless crawler:', [(len(v),len(t)) for v,_,t in frames])

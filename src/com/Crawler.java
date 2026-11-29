@@ -1,6 +1,6 @@
 package com;
 
-/** Experimental low, fast enemy; art is a temporary modified engine asset. */
+/** Low, fast enemy with an original two-pose legless model. */
 public final class Crawler extends Bot {
     private static MeshData[] meshes;
     private Morphing anim;
@@ -11,7 +11,7 @@ public final class Crawler extends Bot {
     public Crawler(Vector3D pos) {
         if (meshes == null) {
             Texture texture = Texture.createTexture("/crawler.bmp");
-            meshes = MeshData.loadMeshes3D2("/crawler.3d2", texture.img, 1350.0F, true, false);
+            meshes = MeshData.loadMeshes3D2("/crawler.3d2", texture.img, 256.0F, true, false);
         }
         anim = new Morphing(meshes);
         set(pos);
