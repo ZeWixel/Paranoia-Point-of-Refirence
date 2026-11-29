@@ -87,7 +87,19 @@ public final class Smoke {
         long deadline = System.currentTimeMillis() + 3000;
         while (field(game, "storyMessage") == null && System.currentTimeMillis() < deadline) Thread.sleep(50);
         check("RADIO: THEY ARE CLOSE.".equals(field(game, "storyMessage")), "Location script did not fire: " + field(game, "storyMessage"));
-        check(field(game, "storyText") != null, "Radio subtitle not laid out");
+        check(field(game, "messageOverlay") != null, "Radio subtitle not laid out");
+        check("RADIO: THEY ARE CLOSE.".equals(field(game, "overlayMessage")), "Radio overlay was not displayed");
+        Object overlay = field(game, "messageOverlay");
+        java.util.Vector lines = (java.util.Vector)field(overlay, "lines");
+        Object font = field(overlay, "font");
+        int lineHeight = ((Integer)font.getClass().getMethod("getHeight").invoke(font)).intValue() + 3;
+        Object renderer = scene.getClass().getMethod("getG3D").invoke(scene);
+        int viewHeight = ((Integer)renderer.getClass().getMethod("getHeight").invoke(renderer)).intValue();
+        check(lines.size() * lineHeight + 4 < viewHeight / 2, "Subtitle covers viewport centre");
+        int[] subtitlePixels = Mobile.getPlatform().getLcdFrontbuffer().getDataBuffer();
+        java.awt.image.BufferedImage subtitleImage = new java.awt.image.BufferedImage(240, 320, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        subtitleImage.setRGB(0, 0, 240, 320, subtitlePixels, 0, 240);
+        javax.imageio.ImageIO.write(subtitleImage, "png", new File(args[1], "radio-overlay.png"));
         // Fire the second trigger while the first dialogue is still on screen.
         position.getClass().getMethod("set", Integer.TYPE, Integer.TYPE, Integer.TYPE)
                 .invoke(position, Integer.valueOf(63547), Integer.valueOf(-7550), Integer.valueOf(38427));

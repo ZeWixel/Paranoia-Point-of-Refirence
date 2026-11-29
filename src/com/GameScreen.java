@@ -29,7 +29,8 @@ public final class GameScreen extends Canvas implements Runnable {
     private int pickupMessage, pickupFrames;
     private final DialogueQueue dialogue = new DialogueQueue(100);
     private String storyMessage;
-    private Text storyText;
+    private String overlayMessage;
+    private MessageOverlay messageOverlay;
 	private int framesToExit = 0; // счетчик кадров в течении которых выводится сообщение "НАЙДИТЕ ВЫХОД"
 	private int hp; // здоровье игрока
 	private int rounds; // кол-во патронов в магазине
@@ -117,11 +118,16 @@ public final class GameScreen extends Canvas implements Runnable {
 		}
 	}
 
-	private final void drawMessage(Graphics g, String str) {
-		Renderer var3 = this.scene.getG3D();
-		int var4 = this.height / 2 - var3.getHeight() / 2;
-		this.font.drawString(g, str, var3.getWidth() / 2, var3.getHeight() / 2 + this.imgSight.getHeight() + var4, 3);
-	}
+    private void drawMessage(Graphics g, String str) {
+        if (str == null || str.length() == 0) return;
+        Renderer renderer = this.scene.getG3D();
+        if (!str.equals(overlayMessage)) {
+            overlayMessage = str;
+            messageOverlay = new MessageOverlay(str, renderer.getWidth(), font);
+        }
+        int viewY = (height - renderer.getHeight()) / 2;
+        messageOverlay.draw(g, viewY, renderer.getHeight());
+    }
 
 	public final void draw(Graphics g) {
 		Renderer var2 = this.scene.getG3D();
@@ -189,12 +195,8 @@ public final class GameScreen extends Canvas implements Runnable {
 			} else {
 				this.drawMessage(g, this.main.getGameText$6783a6a7().getString("GAME_COMPLETE"));
 			}
-        } else if(this.storyText != null) {
-            int top = var4 + var2.getHeight() / 2 + this.imgSight.getHeight() + 3;
-            int bottom = var4 + var2.getHeight() - 3;
-            g.setColor(0);
-            g.fillRect(0, top - 2, var2.getWidth(), Math.max(0, bottom - top + 2));
-            storyText.draw(g);
+        } else if(this.storyMessage != null) {
+            this.drawMessage(g, this.storyMessage);
         } else if(!this.scene.isWinner(this.player)) {
             this.drawMessage(g, this.main.getGameText$6783a6a7().getString("ELIMINATE_TARGET"));
         } else if(this.scene.canInteractWithExit(this.player)) {
@@ -367,7 +369,8 @@ public final class GameScreen extends Canvas implements Runnable {
                 this.pickupFrames = 0;
                 dialogue.reset();
                 storyMessage = null;
-                storyText = null;
+                overlayMessage = null;
+                messageOverlay = null;
 				this.scene.reset();
 				this.player.set(this.scene.getG3D().getWidth(), this.scene.getG3D().getHeight(), this.scene.getStartPoint(), this.hudInfo);
 			}
@@ -377,19 +380,7 @@ public final class GameScreen extends Canvas implements Runnable {
             int event = this.scene.takeScenarioEvent();
             if (event != 0) dialogue.add(main.getGameText$6783a6a7().getString("RADIO_" + levelNumber + "_" + event));
             String nextStory = dialogue.current();
-            if (nextStory != storyMessage) {
-                storyMessage = nextStory;
-                if (storyMessage == null) storyText = null;
-                else {
-                    Renderer renderer = scene.getG3D();
-                    int viewY = height / 2 - renderer.getHeight() / 2;
-                    int top = viewY + renderer.getHeight() / 2 + imgSight.getHeight() + 3;
-                    int bottom = viewY + renderer.getHeight() - 3;
-                    storyText = new Text(storyMessage.replace('*', '\n'), 5, top,
-                                         renderer.getWidth() - 10, Math.max(0, bottom - top), font);
-                    storyText.setCentreAlign(true);
-                }
-            }
+            storyMessage = nextStory;
             int pickup = this.scene.takePickupMessage();
             if (pickup != 0) { pickupMessage = pickup; pickupFrames = 45; }
             else if (pickupFrames > 0) pickupFrames--;
