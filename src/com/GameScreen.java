@@ -27,6 +27,8 @@ public final class GameScreen extends Canvas implements Runnable {
 	private boolean paused = false; // true, если нажали на паузу
 	private int framesToEnd = 0; // счетчик кадров в течении которых выводятся сообщения "УРОВЕНЬ ЗАВЕРШЕН" и "КОНЕЦ ИГРЫ"
     private int pickupMessage, pickupFrames;
+    private int storyFrames;
+    private String storyMessage;
 	private int framesToExit = 0; // счетчик кадров в течении которых выводится сообщение "НАЙДИТЕ ВЫХОД"
 	private int hp; // здоровье игрока
 	private int rounds; // кол-во патронов в магазине
@@ -186,6 +188,8 @@ public final class GameScreen extends Canvas implements Runnable {
 			} else {
 				this.drawMessage(g, this.main.getGameText$6783a6a7().getString("GAME_COMPLETE"));
 			}
+        } else if(this.storyFrames > 0 && this.storyMessage != null) {
+            this.drawMessage(g, this.storyMessage);
         } else if(this.pickupFrames > 0) {
             this.drawMessage(g, this.main.getGameText$6783a6a7().getString(
                 pickupMessage == PickupRules.HEALTH ? "PICKUP_HEALTH" : "PICKUP_AMMO"));
@@ -349,11 +353,17 @@ public final class GameScreen extends Canvas implements Runnable {
 			if(this.player.isTimeToRenew()) {
 				this.framesToEnd = this.framesToExit = 0;
                 this.pickupFrames = 0;
+                this.storyFrames = 0;
 				this.scene.reset();
 				this.player.set(this.scene.getG3D().getWidth(), this.scene.getG3D().getHeight(), this.scene.getStartPoint(), this.hudInfo);
 			}
 
 			this.scene.update(this.player);
+            int event = this.scene.takeScenarioEvent();
+            if (event != 0) {
+                storyMessage = main.getGameText$6783a6a7().getString("RADIO_" + levelNumber + "_" + event);
+                storyFrames = storyMessage == null ? 0 : 100;
+            } else if (storyFrames > 0) storyFrames--;
             int pickup = this.scene.takePickupMessage();
             if (pickup != 0) { pickupMessage = pickup; pickupFrames = 45; }
             else if (pickupFrames > 0) pickupFrames--;

@@ -22,6 +22,15 @@ public class Scene {
 	private int part;
     private Pickup[] pickups = new Pickup[0];
     private int pickupMessage;
+    private Scenario scenario = new Scenario(null);
+    private int scenarioEvent;
+
+    void setScenario(String definition) { scenario = new Scenario(definition); }
+    int takeScenarioEvent() {
+        int event = scenarioEvent;
+        scenarioEvent = 0;
+        return event;
+    }
 
     void setPickups(Respawn[] health, Respawn[] ammo) {
         int h = health == null ? 0 : health.length;
@@ -76,6 +85,8 @@ public class Scene {
 
         for (int i = 0; i < pickups.length; i++) pickups[i].collected = false;
         pickupMessage = 0;
+        scenario.reset();
+        scenarioEvent = 0;
 		this.frame = 0;
 		this.enemy_count = 0;
 		this.part = -1;
@@ -325,6 +336,10 @@ public class Scene {
 
         for (int i = 0; i < pickups.length; i++) {
             if (pickups[i].collect(player)) pickupMessage = pickups[i].type;
+        }
+        if (!player.isDead()) {
+            Vector3D position = player.getCharacter().getPosition();
+            scenarioEvent = scenario.update(position.x, position.y, position.z);
         }
 		++this.frame;
 	}

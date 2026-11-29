@@ -31,14 +31,18 @@ public final class Smoke {
         f.setAccessible(true);
         return f.get(target);
     }
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) {
+        try { run(args); } catch (Throwable error) { error.printStackTrace(); System.exit(1); }
+    }
+    private static void run(String[] args) throws Exception {
         Mobile.setPlatform(new MobilePlatform(240, 320), new Runnable() { public void run() {} });
         Mobile.getPlatform().dataPath = args[1];
         check(Mobile.getPlatform().load(new File(args[0]).toURI().toString()), "Cannot load MIDlet");
         Mobile.getPlatform().runJar();
         waitScreen("com.SplashScreen");
         Thread.sleep(4000); // splash timer, then language selection
-        key(53); // English
+        key(56); // English is the second language
+        key(53);
         key(56); // sound off
         key(53);
         waitScreen("com.Menu");
@@ -75,7 +79,15 @@ public final class Smoke {
         key(35); key(49); key(51); // weapon and look controls
         Thread.sleep(700);
         check(((Integer)getFrame.invoke(scene)).intValue() > frame, "Scene did not resume");
-        System.out.println("PASS: startup, first 3D scene, pause, developer mode and input");
+        // Teleport to a scripted location; verify the actual screen receives its radio event.
+        Object character = player.getClass().getMethod("getCharacter").invoke(player);
+        Object position = character.getClass().getMethod("getPosition").invoke(character);
+        position.getClass().getMethod("set", Integer.TYPE, Integer.TYPE, Integer.TYPE)
+                .invoke(position, Integer.valueOf(12061), Integer.valueOf(-4200), Integer.valueOf(17574));
+        long deadline = System.currentTimeMillis() + 3000;
+        while (field(game, "storyMessage") == null && System.currentTimeMillis() < deadline) Thread.sleep(50);
+        check("RADIO: THEY ARE CLOSE.".equals(field(game, "storyMessage")), "Location script did not fire: " + field(game, "storyMessage"));
+        System.out.println("PASS: startup, 3D scene, pause, developer mode, input and location script");
         System.exit(0);
     }
 }

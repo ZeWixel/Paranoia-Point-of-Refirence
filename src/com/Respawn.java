@@ -43,6 +43,7 @@ public class Respawn {
 		int spawnFrequency = ini.getInt("FREQUENCY");
 		
 		Scene scene = new Scene(width, height, house, start, finish, spawnPoints, enemyCount, spawnFrequency);
+        scene.setScenario(ini.getString("TRIGGERS"));
         scene.setPickups(readPoints(ini.getString("HEALTH_PICKUPS"), house),
                          readPoints(ini.getString("AMMO_PICKUPS"), house));
 		
