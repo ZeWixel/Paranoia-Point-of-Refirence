@@ -341,9 +341,9 @@ public final class GameScreen extends Canvas implements Runnable {
 
 				if(this.keys.keyCentre()) this.player.fire();
 
-				if(this.keys.lookUp()) this.player.rotX(-3);
+				if(this.keys.lookUp()) this.player.rotX(3);
 
-				if(this.keys.lookDown()) this.player.rotX(3);
+				if(this.keys.lookDown()) this.player.rotX(-3);
 
 				if(this.key == Canvas.KEY_NUM0) this.player.jump();
 

@@ -76,7 +76,7 @@ public class Scene {
         return result;
     }
 
-	Scene(int width, int height, House house, Respawn start, Respawn finish, Respawn[] enemies, int max_enemy_count, int frequency, boolean crawlerTest) {
+	Scene(int width, int height, House house, Respawn start, Respawn finish, Respawn[] enemies, int max_enemy_count, int frequency, boolean crawlerEnabled) {
 		this.random = new Random();
 		this.respawns = new Vector();
 		this.frame = 0;
@@ -91,7 +91,8 @@ public class Scene {
 		
 		this.bots = new Bot[Math.min(max_enemy_count, 5)];
 		
-        if (bots.length == 1) this.bots[0] = crawlerTest ? (Bot)new Crawler(new Vector3D()) : (Bot)new Zombie(new Vector3D());
+        if (bots.length > 0 && crawlerEnabled) this.bots[0] = new Crawler(new Vector3D());
+        else if (bots.length == 1) this.bots[0] = new Zombie(new Vector3D());
         else if (bots.length > 1) this.bots[0] = new BigZombie(new Vector3D());
 
 		for(width = 1; width < this.bots.length; ++width) {

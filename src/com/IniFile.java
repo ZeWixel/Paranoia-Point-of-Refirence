@@ -37,6 +37,11 @@ public class IniFile {
       return var2;
    }
 
+   public String getStringOrDefault(String key, String fallback) {
+      String value = (String)this.hashtable.get(key);
+      return value == null ? fallback : value;
+   }
+
    public int getInt(String key) {
       return Integer.parseInt(this.getString(key));
    }

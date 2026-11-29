@@ -213,7 +213,7 @@ public final class Weapon {
          var5 = var4;
          GameObject var31 = player;
          GameObject var32 = null;
-         long var17 = 2147483647L;
+         long var17 = Long.MAX_VALUE;
          Vector var27 = house.getObjects();
          Vector3D var7 = new Vector3D();
 
@@ -227,14 +227,15 @@ public final class Weapon {
                long var10000;
                if(!ShotGeometry.beyondWall(ray.isCollision(), var6.x, var6.y, var6.z,
                        var7.x - var5.x, var7.y - var5.y, var7.z - var5.z)
-                       && MathUtils.distanceToRay(var7, var5, var6) < var34 * var34) {
+                       && ShotGeometry.intersects(var6.x, var6.y, var6.z,
+                               var7.x - var5.x, var7.y - var5.y, var7.z - var5.z, var34)) {
                   Vector3D var35;
                   int var12 = (var35 = var7).x - var5.x;
                   int var13 = var35.y - var5.y;
                   int var36 = var35.z - var5.z;
                   var10000 = (long)var12 * (long)var12 + (long)var13 * (long)var13 + (long)var36 * (long)var36;
                } else {
-                  var10000 = 2147483647L;
+                  var10000 = Long.MAX_VALUE;
                }
 
                long var25 = var10000;
