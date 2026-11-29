@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+: "${JAVA_HOME:?Set JAVA_HOME to a JDK}"
+ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+mkdir -p build/tests
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -d build/tests tests/java/javax/microedition/rms/RecordStore.java src/com/HUDInfo.java src/com/CampaignSave.java tests/java/com/CampaignSaveTest.java src/com/PickupRules.java src/com/Magazine.java tests/java/com/PickupRulesTest.java src/com/FrameClock.java tests/java/com/FrameClockTest.java
+"$JAVA_HOME/bin/java" -cp build/tests com.CampaignSaveTest
+"$JAVA_HOME/bin/java" -cp build/tests com.PickupRulesTest
+"$JAVA_HOME/bin/java" -cp build/tests com.FrameClockTest
+python3 tests/check_story.py
