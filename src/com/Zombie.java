@@ -16,7 +16,7 @@ public final class Zombie extends Bot {
 
 	static {
 		Texture tex = Texture.createTexture("/zombie.bmp");
-		meshes = MeshData.loadMeshes3D2("/zombie.3d2", tex.img, 4.5F * 300, true, false);
+		meshes = MeshData.loadMeshes3D2("/thin_zombie.3d2", tex.img, 4.5F * 300, true, false);
 		
 		MeshData mesh = meshes[0];
 

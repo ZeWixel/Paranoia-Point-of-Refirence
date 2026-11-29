@@ -48,7 +48,7 @@ TEST_ROOM=ТЕСТ КОМНАТЫ
 DEBUG_MENU=ОТЛАДКА
 INTERACT_EXIT=ЗВЕЗДОЧКА: ОТКРЫТЬ
 
-ELIMINATE_TARGET=УНИЧТОЖЬ ЗАРАЖЕННОГО
+ELIMINATE_TARGET=УНИЧТОЖЬ ЗАРАЖЕННЫХ
 RADIO_0_1=РАЦИЯ: ПУТЬ ЧЕРЕЗ ДВЕРЬ.|БОЕЦ: ПРОВЕРЮ ДВЕРЬ.
 
 TEST_CRAWLER=6: ПОЛЗУН

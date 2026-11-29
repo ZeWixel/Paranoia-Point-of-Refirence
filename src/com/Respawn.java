@@ -42,10 +42,10 @@ public class Respawn {
 		int enemyCount = ini.getInt("ENEMY_COUNT");
 		int spawnFrequency = ini.getInt("FREQUENCY");
 		
-		Scene scene = new Scene(width, height, house, start, finish, spawnPoints, enemyCount, spawnFrequency, "CRAWLER".equals(ini.getStringOrDefault("ENEMY_TYPE", "DEFAULT")));
+		Scene scene = new Scene(width, height, house, start, finish, spawnPoints, enemyCount, spawnFrequency, "CRAWLER".equals(ini.getStringOrDefault("ENEMY_TYPE", "DEFAULT")), EnemySpawn.parse(ini.getStringOrDefault("FIXED_ENEMIES", "")));
         scene.setRequiredFrags(ini.getInt("REQUIRED_FRAGS"));
         scene.setExitInteraction("1".equals(ini.getString("EXIT_INTERACT")));
-        scene.setTestDoor(ini.getString("DOOR_MODEL"), ini.getString("WORLD_TEXTURE"));
+        scene.setTestDoor(ini.getString("DOOR_MODEL"), ini.getStringOrDefault("DOOR_TEXTURE", ini.getString("WORLD_TEXTURE")));
         scene.setScenario(ini.getString("TRIGGERS"));
         scene.setPickups(readPoints(ini.getString("HEALTH_PICKUPS"), house),
                          readPoints(ini.getString("AMMO_PICKUPS"), house));

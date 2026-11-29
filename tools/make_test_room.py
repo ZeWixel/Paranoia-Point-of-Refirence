@@ -57,7 +57,7 @@ def geometry(mission=False):
     # surfaces. Atlas sub-rectangles cannot repeat independently in M3G, so
     # geometry is split at the tile boundaries instead of repeating the atlas.
     tile_world = 2000
-    uv_span = 124  # half-texel units: 62 pixels in a 128x128 atlas
+    uv_span = 62 if mission else 124  # 62 texels, in atlas UV units
 
     def quad(points, tile, flip=False):
         if flip:
@@ -70,8 +70,8 @@ def geometry(mission=False):
         assert u_len and v_len
         def point(u, v):
             return tuple(p0[i] + u_vec[i] * u // u_len + v_vec[i] * v // v_len for i in range(3))
-        base_u = (tile % 2) * 128 + 2
-        base_v = (tile // 2) * 128 + 2
+        base_u = (tile % 4) * 64 + 1 if mission else (tile % 2) * 128 + 2
+        base_v = (tile // 4) * 64 + 1 if mission else (tile // 2) * 128 + 2
         for u in range(0, u_len, tile_world):
             du = min(tile_world, u_len - u)
             for v in range(0, v_len, tile_world):
@@ -115,18 +115,64 @@ def geometry(mission=False):
         quad([(-4000,0,-20000),(-4000,0,-12000),(4000,0,-12000),(4000,0,-20000)], 3)
         quad([(-4000,3600,-12000),(-4000,3600,-20000),(4000,3600,-20000),(4000,3600,-12000)], 0)
         quad([(-4000,0,-12000),(-4000,3600,-12000),(-4000,3600,-20000),(-4000,0,-20000)], 0, True)
-        quad([(4000,0,-20000),(4000,3600,-20000),(4000,3600,-12000),(4000,0,-12000)], 0, True)
-        quad([(-4000,0,-20000),(-4000,3600,-20000),(4000,3600,-20000),(4000,0,-20000)], 0, True)
+        # East doorway opens into a side equipment store, not a painted-on door.
+        quad([(4000,0,-20000),(4000,3600,-20000),(4000,3600,-18000),(4000,0,-18000)], 0, True)
+        quad([(4000,0,-16000),(4000,3600,-16000),(4000,3600,-12000),(4000,0,-12000)], 0, True)
+        quad([(4000,2800,-18000),(4000,3600,-18000),(4000,3600,-16000),(4000,2800,-16000)], 0, True)
+        # Store room, floor and ceiling plus walls facing its interior.
+        quad([(4000,0,-19000),(4000,0,-15000),(9000,0,-15000),(9000,0,-19000)],3)
+        quad([(4000,3600,-15000),(4000,3600,-19000),(9000,3600,-19000),(9000,3600,-15000)],5)
+        quad([(9000,0,-19000),(9000,3600,-19000),(9000,3600,-15000),(9000,0,-15000)],0,True)
+        quad([(4000,0,-19000),(4000,3600,-19000),(9000,3600,-19000),(9000,0,-19000)],0,True)
+        quad([(9000,0,-15000),(9000,3600,-15000),(4000,3600,-15000),(4000,0,-15000)],0,True)
+        quad([(4000,0,-15000),(4000,3600,-15000),(4000,3600,-16000),(4000,0,-16000)],0,True)
+        quad([(4000,0,-18000),(4000,3600,-18000),(4000,3600,-19000),(4000,0,-19000)],0,True)
+        quad([(4000,2800,-16000),(4000,3600,-16000),(4000,3600,-18000),(4000,2800,-18000)],0,True)
+        # Opening from the second room into a longer tiled corridor.
+        quad([(-4000,0,-20000),(-4000,3600,-20000),(-1400,3600,-20000),(-1400,0,-20000)], 0, True)
+        quad([(1400,0,-20000),(1400,3600,-20000),(4000,3600,-20000),(4000,0,-20000)], 0, True)
+        quad([(-1400,2800,-20000),(-1400,3600,-20000),(1400,3600,-20000),(1400,2800,-20000)], 0, True)
+        # Corridor ends in a third room. Blue lower walls echo the reference.
+        quad([(-1400,0,-26000),(-1400,0,-20000),(1400,0,-20000),(1400,0,-26000)], 3)
+        quad([(-1400,2800,-20000),(-1400,2800,-26000),(1400,2800,-26000),(1400,2800,-20000)], 5)
+        for y0,y1,tile in [(0,1000,4),(1000,2800,0)]:
+            quad([(-1400,y0,-20000),(-1400,y1,-20000),(-1400,y1,-26000),(-1400,y0,-26000)],tile,True)
+            quad([(1400,y0,-26000),(1400,y1,-26000),(1400,y1,-20000),(1400,y0,-20000)],tile,True)
+        # Back laboratory, with an unobstructed 2800-unit opening.
+        quad([(-4000,0,-32000),(-4000,0,-26000),(4000,0,-26000),(4000,0,-32000)],3)
+        quad([(-4000,3600,-26000),(-4000,3600,-32000),(4000,3600,-32000),(4000,3600,-26000)],5)
+        quad([(-4000,0,-26000),(-4000,3600,-26000),(-4000,3600,-32000),(-4000,0,-32000)],0,True)
+        quad([(4000,0,-32000),(4000,3600,-32000),(4000,3600,-26000),(4000,0,-26000)],0,True)
+        quad([(-4000,0,-32000),(-4000,3600,-32000),(4000,3600,-32000),(4000,0,-32000)],1,True)
+        quad([(4000,0,-26000),(4000,3600,-26000),(1400,3600,-26000),(1400,0,-26000)],0,True)
+        quad([(-1400,0,-26000),(-1400,3600,-26000),(-4000,3600,-26000),(-4000,0,-26000)],0,True)
+        quad([(1400,2800,-26000),(1400,3600,-26000),(-1400,3600,-26000),(-1400,2800,-26000)],0,True)
         quad([(4000,0,-12000),(4000,3600,-12000),(1100,3600,-12000),(1100,0,-12000)], 0, True)
         quad([(-1100,0,-12000),(-1100,3600,-12000),(-4000,3600,-12000),(-4000,0,-12000)], 0, True)
         quad([(1100,2800,-12000),(1100,3600,-12000),(-1100,3600,-12000),(-1100,2800,-12000)], 0, True)
         # Low equipment crate against the right-hand wall.
-        x0,x1,z0,z1,y = 2500,3500,-17500,-15500,1000
+        x0,x1,z0,z1,y = 2500,3500,-14000,-12500,1000
         quad([(x0,0,z1),(x0,y,z1),(x1,y,z1),(x1,0,z1)], 2, True)
         quad([(x1,0,z0),(x1,y,z0),(x0,y,z0),(x0,0,z0)], 2, True)
         quad([(x0,0,z0),(x0,y,z0),(x0,y,z1),(x0,0,z1)], 2, True)
         quad([(x1,0,z1),(x1,y,z1),(x1,y,z0),(x1,0,z0)], 2, True)
         quad([(x0,y,z1),(x0,y,z0),(x1,y,z0),(x1,y,z1)], 2, True)
+
+
+        # Cabinets and overhead utility beams, keeping the main route clear.
+        def block(x0, x1, y0, y1, z0, z1, tile):
+            quad([(x0,y0,z1),(x0,y1,z1),(x1,y1,z1),(x1,y0,z1)],tile,True)
+            quad([(x1,y0,z0),(x1,y1,z0),(x0,y1,z0),(x0,y0,z0)],tile,True)
+            quad([(x0,y0,z0),(x0,y1,z0),(x0,y1,z1),(x0,y0,z1)],tile,True)
+            quad([(x1,y0,z1),(x1,y1,z1),(x1,y1,z0),(x1,y0,z0)],tile,True)
+            quad([(x0,y1,z1),(x0,y1,z0),(x1,y1,z0),(x1,y1,z1)],tile,True)
+        block(7700,8700,0,2100,-18500,-17000,2)
+        block(-3650,-2750,0,2100,-30000,-28000,2)
+        block(2750,3650,0,1400,-31000,-29500,2)
+        # Down-facing light panels, with the same square texel density.
+        for z in (-22000,-24500):
+            quad([(-700,2790,z+400),(-700,2790,z-400),(700,2790,z-400),(700,2790,z+400)],6)
+        quad([(-700,3590,-28600),(-700,3590,-29400),(700,3590,-29400),(700,3590,-28600)],6)
 
     def write_mesh(filename):
         assert len(verts) <= 32767
@@ -146,6 +192,7 @@ def geometry(mission=False):
         (RES / filename).write_bytes(data)
 
     write_mesh('lab_entry.3d2' if mission else 'test_room.3d2')
+    if mission: return
     verts[:], uvs[:], tris[:] = [], [], []
     # Separate moving panel, originally located just inside the room.
     quad([(-1100,0,-7970),(-1100,2800,-7970),(1100,2800,-7970),(1100,0,-7970)], 1, True)

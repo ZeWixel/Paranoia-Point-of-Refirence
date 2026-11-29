@@ -1,8 +1,7 @@
 # Source photographs
 
 The following PNGs are 256×256 reductions of the original 1K diffuse JPGs,
-used to generate the 64×64 atlas tiles in `res/test_room.bmp`. The atlas is
-darkened and quantized to an 8-bit palette without dithering for J2ME.
+used to generate the 64×64 atlas tiles in `res/test_room.bmp` and `res/lab_materials.bmp`. The lab atlas additionally uses tinted photographs for blue paint and checkerboard floor, and procedural lines for metal and light panels. Atlases are darkened and quantized to an 8-bit palette without dithering for J2ME.
 
 - `chipped_concrete_256.png`: Chipped Concrete by Amal Kumar, Poly Haven,
   [source](https://polyhaven.com/a/chipped_concrete),

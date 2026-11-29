@@ -10,7 +10,7 @@ public final class Crawler extends Bot {
 
     public Crawler(Vector3D pos) {
         if (meshes == null) {
-            Texture texture = Texture.createTexture("/zombie.bmp");
+            Texture texture = Texture.createTexture("/crawler.bmp");
             meshes = MeshData.loadMeshes3D2("/crawler.3d2", texture.img, 1350.0F, true, false);
         }
         anim = new Morphing(meshes);
@@ -59,7 +59,7 @@ public final class Crawler extends Bot {
             }
         }
         if (state == 1) moveZ(260);
-        if (state == 2 && enemy != null && getFrame() % 7 == 0) enemy.damage(this, 3);
+        if (state == 2 && enemy != null && getFrame() % 7 == 0) enemy.damage(this, 2);
     }
 
     // Already prone; do not rotate the corpse through the floor.

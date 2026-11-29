@@ -25,6 +25,7 @@ public class Scene {
     private Scenario scenario = new Scenario(null);
     private int scenarioEvent;
     private int requiredFrags;
+    private final EnemySpawn[] fixedEnemies;
     void setRequiredFrags(int count) { requiredFrags = Math.max(0, count); }
     private ExitGate exitGate = new ExitGate(false);
     private TestDoor testDoor;
@@ -76,7 +77,7 @@ public class Scene {
         return result;
     }
 
-	Scene(int width, int height, House house, Respawn start, Respawn finish, Respawn[] enemies, int max_enemy_count, int frequency, boolean crawlerEnabled) {
+	Scene(int width, int height, House house, Respawn start, Respawn finish, Respawn[] enemies, int max_enemy_count, int frequency, boolean crawlerEnabled, EnemySpawn[] fixedEnemies) {
 		this.random = new Random();
 		this.respawns = new Vector();
 		this.frame = 0;
@@ -85,19 +86,26 @@ public class Scene {
 		this.start = start;
 		this.finish = finish;
 		this.enemies = enemies;
-		this.max_enemy_count = max_enemy_count;
+		this.fixedEnemies = fixedEnemies;
+		this.max_enemy_count = fixedEnemies == null ? max_enemy_count : fixedEnemies.length;
 		this.frequency = frequency;
 		this.countWorldSize(house);
 		
-		this.bots = new Bot[Math.min(max_enemy_count, 5)];
-		
-        if (bots.length > 0 && crawlerEnabled) this.bots[0] = new Crawler(new Vector3D());
-        else if (bots.length == 1) this.bots[0] = new Zombie(new Vector3D());
-        else if (bots.length > 1) this.bots[0] = new BigZombie(new Vector3D());
-
-		for(width = 1; width < this.bots.length; ++width) {
-			this.bots[width] = new Zombie(new Vector3D());
-		}
+        if (fixedEnemies != null) {
+            this.bots = new Bot[fixedEnemies.length];
+            for (int i = 0; i < bots.length; i++) {
+                Vector3D pos = new Vector3D(fixedEnemies[i].x, fixedEnemies[i].y, fixedEnemies[i].z);
+                bots[i] = "CRAWLER".equals(fixedEnemies[i].type) ? (Bot)new Crawler(pos) : (Bot)new Zombie(pos);
+                house.addObject(bots[i]);
+            }
+            this.enemy_count = bots.length;
+        } else {
+            this.bots = new Bot[Math.min(max_enemy_count, 5)];
+            if (bots.length > 0 && crawlerEnabled) this.bots[0] = new Crawler(new Vector3D());
+            else if (bots.length == 1) this.bots[0] = new Zombie(new Vector3D());
+            else if (bots.length > 1) this.bots[0] = new BigZombie(new Vector3D());
+            for (int i = 1; i < bots.length; i++) this.bots[i] = new Zombie(new Vector3D());
+        }
 
 	}
 
@@ -122,6 +130,14 @@ public class Scene {
 		this.frame = 0;
 		this.enemy_count = 0;
 		this.part = -1;
+        if (fixedEnemies != null) {
+            for (int i = 0; i < bots.length; i++) {
+                EnemySpawn spawn = fixedEnemies[i];
+                bots[i].set(new Vector3D(spawn.x, spawn.y, spawn.z));
+                house.addObject(bots[i]);
+            }
+            enemy_count = bots.length;
+        }
 	}
 
 	public final void destroy() {
@@ -212,7 +228,7 @@ public class Scene {
 		int var10;
 
 		// Уборка ботов из дальних комнат и провалившихся ботов 
-		if(this.frame % 5 == 0) { // 5
+		if(fixedEnemies == null && this.frame % 5 == 0) { // 5
 			for(var7 = 0; var7 < var6.size(); ++var7) {
 				var8 = (GameObject) var6.elementAt(var7);
 				if(!(var8 instanceof Bot)) continue;
@@ -276,7 +292,7 @@ public class Scene {
 		// Расстановка ботов
 		int var24;
 		int var26;
-		if(this.part != var2 || this.frame % this.frequency == 0) {
+		if(fixedEnemies == null && (this.part != var2 || this.frame % this.frequency == 0)) {
 			int var10002 = player.getPosX();
 			int var10003 = player.getPosZ();
 			var26 = player.getCharacter().getRadius() * 7;

@@ -23,17 +23,30 @@ for i in range(n//4):
     ab = tuple(b[j]-a[j] for j in range(3)); ac = tuple(c[j]-a[j] for j in range(3))
     norm = (ab[1]*ac[2]-ab[2]*ac[1], ab[2]*ac[0]-ab[0]*ac[2], ab[0]*ac[1]-ab[1]*ac[0])
     if a[1] == b[1] == c[1] == d[1]:
-        expected = (0, -1 if a[1] in (2800,3600) else 1, 0)
+        expected = (0, -1 if a[1] in (2790,2800,3590,3600) else 1, 0)
     elif a[0] == b[0] == c[0] == d[0]:
-        expected = ((1 if a[0] in (-5000,-4000,-1100,3300,3500) else -1), 0, 0)
+        expected = ((1 if a[0] in (-5000,-4000,-1400,-1100,3300,3500,-2750,3650,8700) else -1), 0, 0)
+        if a[0] == 4000:
+            # Opposite sides of the shared wall face opposite rooms.
+            assert min(v[1] for v in (a,b,c,d)) >= 2800 or max(v[2] for v in (a,b,c,d)) <= -18000 or min(v[2] for v in (a,b,c,d)) >= -16000
+            expected = (1 if norm[0] > 0 else -1, 0, 0)
     elif a[2] == b[2] == c[2] == d[2]:
-        expected = (0,0, -1 if a[2] in (8000,-12000,-4500,-17500) else 1)
+        expected = (0,0, -1 if a[2] in (8000,-12000,-26000,-4500,-14000,-15000,-18500,-30000,-31000) else 1)
         # Neither of the two door openings may be sealed at player height.
-        if a[2] in (-8000,-12000):
-            assert min(v[1] for v in (a,b,c,d)) >= 2800 or max(v[0] for v in (a,b,c,d)) <= -1100 or min(v[0] for v in (a,b,c,d)) >= 1100
+        if a[2] in (-8000,-12000,-20000,-26000):
+            gap = 1100 if a[2] in (-8000,-12000) else 1400
+            assert min(v[1] for v in (a,b,c,d)) >= 2800 or max(v[0] for v in (a,b,c,d)) <= -gap or min(v[0] for v in (a,b,c,d)) >= gap
     else: raise AssertionError(('non-planar face', i))
     assert sum(norm[j]*expected[j] for j in range(3)) > 0, ('winding', i, a, norm, expected)
     uv = uvs[i*4:i*4+4]
-    assert abs(sum(abs(d[j]-a[j]) for j in range(3))*124-abs(uv[3][0]-uv[0][0])*2000) < 2000
-    assert abs(sum(abs(b[j]-a[j]) for j in range(3))*124-abs(uv[1][1]-uv[0][1])*2000) < 2000
+    assert abs(sum(abs(d[j]-a[j]) for j in range(3))*62-abs(uv[3][0]-uv[0][0])*2000) < 2000
+    assert abs(sum(abs(b[j]-a[j]) for j in range(3))*62-abs(uv[1][1]-uv[0][1])*2000) < 2000
 print('Lab entry winding, open passages and square texels verified')
+# New material atlas remains compatible with the engine's 8-bit BMP loader.
+atlas = Path('res/lab_materials.bmp').read_bytes()
+assert atlas[:2] == b'BM'
+assert struct.unpack_from('<iiHHI', atlas, 18) == (256, 256, 1, 8, 0)
+level = dict(line.split('=', 1) for line in Path('res/level1.txt').read_text().splitlines() if '=' in line)
+assert level['FIXED_ENEMIES'] == 'ZOMBIE,0,0,-3200;CRAWLER,0,0,-28700;'
+assert level['REQUIRED_FRAGS'] == '2' and level['DOOR_TEXTURE'] == '/test_room.bmp'
+print('Lab atlas and two fixed encounter definitions verified')

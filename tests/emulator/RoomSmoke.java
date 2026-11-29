@@ -80,7 +80,7 @@ public final class RoomSmoke {
         check(((Boolean)app.getClass().getMethod("isRussian").invoke(app)).booleanValue(), "Russian was not selected");
         Object locale = app.getClass().getMethod("getGameText$6783a6a7").invoke(app);
         String missionText = (String)locale.getClass().getMethod("getString", String.class).invoke(locale, "ELIMINATE_TARGET");
-        check("УНИЧТОЖЬ ЗАРАЖЕННОГО".equals(missionText), "Russian text was corrupted");
+        check("УНИЧТОЖЬ ЗАРАЖЕННЫХ".equals(missionText), "Russian text was corrupted");
         // 3D2 animation frames have different indices and UVs: each must render
         // as its own complete mesh rather than as an invalid morph target.
         Object sceneForAnimation = field(game, "scene");
