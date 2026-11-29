@@ -9,11 +9,14 @@ assert (version, scale, uvscale, head[-1]) == (0, 256.0, 256.0, 1)
 p = 4 + struct.calcsize('>Hff6hH')
 flags, *bounds, n = struct.unpack_from('>I6hH', raw, p)
 p += struct.calcsize('>I6hH')
-assert flags == 2 and n > 256 and n % 4 == 0
+assert flags == 6 and n > 256 and n % 4 == 0
 verts = [struct.unpack_from('>3h', raw, p + i*6) for i in range(n)]
 p += n*6
 uvs = [struct.unpack_from('>2h', raw, p + i*4) for i in range(n)]
 p += n*4
+colors = [tuple(raw[p+i*3:p+i*3+3]) for i in range(n)]
+p += n*3
+assert all(110 <= c[0] <= 255 for c in colors) and len({c[0] for c in colors}) > 20
 q,t,groups,gq,gt = struct.unpack_from('>HHHHH', raw, p)
 p += 10
 assert (q,t,groups,gq,gt) == (0,n//2,1,0,n//2) and len(raw) == p + t*6
@@ -25,13 +28,13 @@ for i in range(n//4):
     if a[1] == b[1] == c[1] == d[1]:
         expected = (0, -1 if a[1] in (2790,2800,3590,3600) else 1, 0)
     elif a[0] == b[0] == c[0] == d[0]:
-        expected = ((1 if a[0] in (-5000,-4000,-1400,-1100,3300,3500,-2750,3650,8700) else -1), 0, 0)
+        expected = ((1 if a[0] in (-5000,-4000,-1400,-1100,3300,3500,-2750,3650,8700,-1300,1390) else -1), 0, 0)
         if a[0] == 4000:
             # Opposite sides of the shared wall face opposite rooms.
             assert min(v[1] for v in (a,b,c,d)) >= 2800 or max(v[2] for v in (a,b,c,d)) <= -18000 or min(v[2] for v in (a,b,c,d)) >= -16000
             expected = (1 if norm[0] > 0 else -1, 0, 0)
     elif a[2] == b[2] == c[2] == d[2]:
-        expected = (0,0, -1 if a[2] in (8000,-12000,-26000,-4500,-14000,-15000,-18500,-30000,-31000) else 1)
+        expected = (0,0, -1 if a[2] in (8000,-12000,-26000,-4500,-14000,-15000,-18500,-25300,-30000,-31000) else 1)
         # Neither of the two door openings may be sealed at player height.
         if a[2] in (-8000,-12000,-20000,-26000):
             gap = 1100 if a[2] in (-8000,-12000) else 1400

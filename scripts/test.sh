@@ -25,3 +25,5 @@ python3 tests/check_crawler.py
 python3 tests/check_lab_entry.py
 
 python3 tests/check_thin_zombie.py
+
+python3 tests/check_classic_zombie.py

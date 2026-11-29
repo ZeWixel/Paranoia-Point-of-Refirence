@@ -15,8 +15,8 @@ public final class Zombie extends Bot {
 	private Vector3D targetPos = new Vector3D();
 
 	static {
-		Texture tex = Texture.createTexture("/zombie.bmp");
-		meshes = MeshData.loadMeshes3D2("/thin_zombie.3d2", tex.img, 4.5F * 300, true, false);
+		Texture tex = Texture.createTexture("/classic_zombie.bmp");
+		meshes = MeshData.loadMeshes3D2("/classic_zombie.3d2", tex.img, 256.0F, true, false);
 		
 		MeshData mesh = meshes[0];
 

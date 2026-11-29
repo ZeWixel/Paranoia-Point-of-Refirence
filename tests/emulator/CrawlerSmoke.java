@@ -36,10 +36,10 @@ public final class CrawlerSmoke {
         java.lang.reflect.Field pitch = rotation.getClass().getField("x");
         int initialPitch = pitch.getInt(rotation);
         RoomSmoke.key(49, 250);
-        RoomSmoke.check(pitch.getInt(rotation) > initialPitch, "1 must look up");
-        int upwardPitch = pitch.getInt(rotation);
+        RoomSmoke.check(pitch.getInt(rotation) < initialPitch, "1 must look down");
+        int downwardPitch = pitch.getInt(rotation);
         RoomSmoke.key(51, 250);
-        RoomSmoke.check(pitch.getInt(rotation) < upwardPitch, "3 must look down");
+        RoomSmoke.check(pitch.getInt(rotation) > downwardPitch, "3 must look up");
         RoomSmoke.key(-7, 120); // Pause the update loop for deterministic aim.
         RoomSmoke.teleport(player, 0, 0, 3000);
         RoomSmoke.teleport(bot, 0, 0, 0);

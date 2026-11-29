@@ -9,6 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageEnhance
 import random
 import struct
+import math
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / 'res'
@@ -52,7 +53,7 @@ def atlas():
 
 
 def geometry(mission=False):
-    verts, uvs, tris = [], [], []
+    verts, uvs, tris, colors = [], [], [], []
     # A 62-pixel tile spans 2000 world units in both directions, across all
     # surfaces. Atlas sub-rectangles cannot repeat independently in M3G, so
     # geometry is split at the tile boundaries instead of repeating the atlas.
@@ -78,6 +79,15 @@ def geometry(mission=False):
                 dv = min(tile_world, v_len - v)
                 start = len(verts)
                 verts.extend([point(u,v), point(u,v+dv), point(u+du,v+dv), point(u+du,v)])
+                if mission:
+                    # Baked vertex lighting: ambient plus local ceiling lamps.
+                    for px,py,pz in verts[-4:]:
+                        intensity = 0.48
+                        for lx,ly,lz,radius in [(0,3100,2600,10500),(0,3300,-15500,8500),(0,2650,-22000,5200),(0,2650,-24500,5200),(0,3450,-29000,6500),(6500,3200,-17000,5500)]:
+                            distance = math.sqrt((px-lx)**2 + (py-ly)**2 + (pz-lz)**2)
+                            intensity += max(0.0, 1.0-distance/radius) * 0.42
+                        level = int(255 * min(1.0, intensity))
+                        colors.append((level, level, int(level * 0.96)))
                 # Partial edge tiles sample only the matching part of the image.
                 uu = base_u + uv_span * du // tile_world
                 vv = base_v + uv_span * dv // tile_world
@@ -104,11 +114,11 @@ def geometry(mission=False):
     quad([(5000,0,8000),(5000,3600,8000),(-5000,3600,8000),(-5000,0,8000)], 0, True)
     # An angular barrel, with solid sides and top for collision.
     x0,x1,z0,z1,y = 2300,3300,-4500,-3500,1400
-    quad([(x0,0,z1),(x0,y,z1),(x1,y,z1),(x1,0,z1)], 2, True)
-    quad([(x1,0,z0),(x1,y,z0),(x0,y,z0),(x0,0,z0)], 2, True)
-    quad([(x0,0,z0),(x0,y,z0),(x0,y,z1),(x0,0,z1)], 2, True)
-    quad([(x1,0,z1),(x1,y,z1),(x1,y,z0),(x1,0,z0)], 2, True)
-    quad([(x0,y,z1),(x0,y,z0),(x1,y,z0),(x1,y,z1)], 2, True)
+    quad([(x0,0,z1),(x0,y,z1),(x1,y,z1),(x1,0,z1)], 8 if mission else 2, True)
+    quad([(x1,0,z0),(x1,y,z0),(x0,y,z0),(x0,0,z0)], 8 if mission else 2, True)
+    quad([(x0,0,z0),(x0,y,z0),(x0,y,z1),(x0,0,z1)], 8 if mission else 2, True)
+    quad([(x1,0,z1),(x1,y,z1),(x1,y,z0),(x1,0,z0)], 8 if mission else 2, True)
+    quad([(x0,y,z1),(x0,y,z0),(x1,y,z0),(x1,y,z1)], 8 if mission else 2, True)
     if mission:
         # Second chamber beyond the passage. An open throat at z=-12000
         # connects it to the first room; the rest of that wall faces inward.
@@ -166,9 +176,13 @@ def geometry(mission=False):
             quad([(x0,y0,z0),(x0,y1,z0),(x0,y1,z1),(x0,y0,z1)],tile,True)
             quad([(x1,y0,z1),(x1,y1,z1),(x1,y1,z0),(x1,y0,z0)],tile,True)
             quad([(x0,y1,z1),(x0,y1,z0),(x1,y1,z0),(x1,y1,z1)],tile,True)
-        block(7700,8700,0,2100,-18500,-17000,2)
-        block(-3650,-2750,0,2100,-30000,-28000,2)
-        block(2750,3650,0,1400,-31000,-29500,2)
+        block(7700,8700,0,2100,-18500,-17000,7)
+        block(-3650,-2750,0,2100,-30000,-28000,7)
+        block(2750,3650,0,1400,-31000,-29500,7)
+        # Parallel utility pipes and vents just inside the corridor wall.
+        for y in (2180, 2400):
+            block(-1390,-1300,y,y+90,-25300,-20700,9)
+            block(1300,1390,y,y+90,-25300,-20700,9)
         # Down-facing light panels, with the same square texel density.
         for z in (-22000,-24500):
             quad([(-700,2790,z+400),(-700,2790,z-400),(700,2790,z-400),(700,2790,z+400)],6)
@@ -181,11 +195,14 @@ def geometry(mission=False):
         byte_axes = [hi[i] - lo[i] < 256 for i in range(3)]
         data = bytearray(b'3D2\0')
         data += struct.pack('>Hff6hH', 0, 256.0, 256.0, *lo, *hi, 1)
-        data += struct.pack('>I6hH', 2, *lo, *hi, len(verts))
+        data += struct.pack('>I6hH', 6 if mission else 2, *lo, *hi, len(verts))
         for point in verts:
             for i, value in enumerate(point):
                 data += struct.pack('>b', value - lo[i] - 128) if byte_axes[i] else struct.pack('>h', value)
         for uv in uvs: data += struct.pack('>2h', *uv)
+        if mission:
+            assert len(colors) == len(verts)
+            for color in colors: data += bytes(color)
         data += struct.pack('>HHHHH', 0, len(tris), 1, 0, len(tris))
         for tri in tris:
             data += bytes(tri) if len(verts) <= 256 else struct.pack('>3H', *tri)

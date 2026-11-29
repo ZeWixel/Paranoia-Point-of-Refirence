@@ -9,10 +9,10 @@ public class Arsenal {
 	private int current;  // Номер выбранного оружия
 
 	public static Weapon createWeapon(int index) {
-		return index == 0 ? new Weapon("/pistol.png", "/fire.png", 1.0F, 1.0F, 20, 4, 2, false, 12, 10)
-				: (index == 1 ? new Weapon("/pistol.png", "/fire.png", 1.0F, 1.0F, 40, 4, 2, true, 24, 15)
+		return index == 0 ? new Weapon("/reference_pistol.png", "/fire.png", 1.0F, 1.0F, 20, 4, 2, false, 12, 10)
+				: (index == 1 ? new Weapon("/reference_pistol.png", "/fire.png", 1.0F, 1.0F, 40, 4, 2, true, 24, 15)
 				: (index == 2 ? new Weapon("/shotgun.png", "/fire.png", 0.755F, 1.0F, 90, 5, 2, false, 6, 15)
-				: (index == 3 ? new Weapon("/m16.png", "/fire.png", 0.82F, 0.9F, 35, 2, 2, false, 30, 10)
+				: (index == 3 ? new Weapon("/reference_rifle.png", "/fire.png", 0.82F, 0.9F, 35, 2, 2, false, 30, 10)
 				: (index == 4 ? new Weapon("/uzi.png", "/fire.png", 0.55F, 0.9F, 20, 1, 1, false, 30, 10) : null))));
 	}
 

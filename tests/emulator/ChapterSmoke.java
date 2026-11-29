@@ -64,13 +64,13 @@ public final class ChapterSmoke {
         int pos = ((Integer)player.getClass().getMethod("getPosZ").invoke(player)).intValue();
         System.out.println("Corridor position " + pos + " crawler at " + bots[1].getClass().getMethod("getPosZ").invoke(bots[1]));
         saveFrame(args[1], "crawler-view.png");
-        RoomSmoke.key(51, 650); // look down toward the crawler
+        RoomSmoke.key(49, 650); // look down toward the crawler
         saveFrame(args[1], "crawler-aim.png");
         RoomSmoke.key(53, 8000);
         int kills = ((Integer)player.getClass().getMethod("getFrags").invoke(player)).intValue();
         System.out.println("health=" + player.getClass().getMethod("getHp").invoke(player) + " crawler hp=" + bots[1].getClass().getMethod("getHp").invoke(bots[1]) + " crawler z=" + bots[1].getClass().getMethod("getPosZ").invoke(bots[1]));
         RoomSmoke.check(kills == 2, "Both distinct enemies must be defeated: " + kills);
-        RoomSmoke.key(49, 650); // restore view
+        RoomSmoke.key(51, 650); // restore view
         RoomSmoke.key(50, 12000); // walk to the end of the last chamber
         RoomSmoke.screen("com.LevelSelection");
         int unlocked = ((Integer)app.getClass().getMethod("getAvailableLevelCount").invoke(app)).intValue();

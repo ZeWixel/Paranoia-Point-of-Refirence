@@ -38,6 +38,7 @@ public final class GameScreen extends Canvas implements Runnable {
 	private int frags = 0; // счетчик фрагов
 	private Player player;
 	private Scene scene;
+	private Image vignette;
 	private Image imgSight;
 	private Image imgLife;
 	private Image imgPatron;
@@ -67,6 +68,11 @@ public final class GameScreen extends Canvas implements Runnable {
 			this.imgMoney = this.createImage("/money.png");
 			this.imgSkull = this.createImage("/skull.png");
 			this.scene = Respawn.createScene(this.width, (int) ((float) this.height / 1.25F * ((float) main.getDisplaySize() / 100.0F)), levelFile);
+            try {
+                Image source = Image.createImage("/vignette.png");
+                vignette = Arsenal.resize(source, scene.getG3D().getWidth(), scene.getG3D().getHeight());
+            } catch (Exception ignored) { vignette = null; }
+
 			if(this.scene.getHouse().getSkybox() != null) {
 				//this.scene.getHouse().getSkybox().setAnimation(true);
 			}
@@ -106,7 +112,7 @@ public final class GameScreen extends Canvas implements Runnable {
 			this.scene = null;
 			this.player.destroy();
 			this.player = null;
-			this.imgSight = this.imgLife = this.imgPatron = this.imgMoney = this.imgSkull = null;
+			this.imgSight = this.imgLife = this.imgPatron = this.imgMoney = this.imgSkull = this.vignette = null;
 			if(this.musicPlayer != null) {
 				this.musicPlayer.stop();
 				this.musicPlayer.destroy();
@@ -186,6 +192,7 @@ public final class GameScreen extends Canvas implements Runnable {
 			g.setClip(oldClipX, oldClipY, oldClipW, oldClipH);
 		}
 
+        if (vignette != null) g.drawImage(vignette, 0, var4, Graphics.TOP | Graphics.LEFT);
 		g.drawImage(this.imgSight, var2.getWidth() / 2, var4 + var2.getHeight() / 2, 3);
 		if(var3) {
 			this.drawMessage(g, this.main.getGameText$6783a6a7().getString("GAME_OVER"));
@@ -348,9 +355,9 @@ public final class GameScreen extends Canvas implements Runnable {
 
 				if(this.keys.keyCentre()) this.player.fire();
 
-				if(this.keys.lookUp()) this.player.rotX(3);
+				if(this.keys.lookUp()) this.player.rotX(-3);
 
-				if(this.keys.lookDown()) this.player.rotX(-3);
+				if(this.keys.lookDown()) this.player.rotX(3);
 
 				if(this.key == Canvas.KEY_NUM0) this.player.jump();
 
