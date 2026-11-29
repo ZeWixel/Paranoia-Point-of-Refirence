@@ -7,7 +7,8 @@ public class Respawn {
 
 	public Respawn(Vector3D point, House house) {
 		this.point = point;
-		part = house.computePart(-1, point.x, point.y, point.z);
+		// Points are authored at floor height; cast down from above the floor.
+		part = house.computePart(-1, point.x, point.y + 1500, point.z);
 		
 		if(part == -1) {
 			System.out.println("ERROR: неправильная точка старта " + point.x + " " + point.y + " " + point.z);

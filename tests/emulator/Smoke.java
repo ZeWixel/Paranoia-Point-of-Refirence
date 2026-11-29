@@ -1,0 +1,81 @@
+import java.io.File;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import org.recompile.mobile.Mobile;
+import org.recompile.mobile.MobilePlatform;
+
+/** Headless integration smoke test against a separately built FreeJ2ME-Plus. */
+public final class Smoke {
+    private static void check(boolean ok, String message) {
+        if (!ok) throw new AssertionError(message);
+    }
+    private static String screen() {
+        return Mobile.getDisplay().getCurrent().getClass().getName();
+    }
+    private static void waitScreen(String name) throws Exception {
+        long end = System.currentTimeMillis() + 15000;
+        while (System.currentTimeMillis() < end) {
+            if (Mobile.getDisplay() != null && Mobile.getDisplay().getCurrent() != null && screen().equals(name)) return;
+            Thread.sleep(50);
+        }
+        throw new AssertionError("Expected " + name + ", got " + screen());
+    }
+    private static void key(int code) throws Exception {
+        MobilePlatform.keyPressed(code);
+        Thread.sleep(120);
+        MobilePlatform.keyReleased(code);
+        Thread.sleep(350);
+    }
+    private static Object field(Object target, String name) throws Exception {
+        Field f = target.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(target);
+    }
+    public static void main(String[] args) throws Exception {
+        Mobile.setPlatform(new MobilePlatform(240, 320), new Runnable() { public void run() {} });
+        Mobile.getPlatform().dataPath = args[1];
+        check(Mobile.getPlatform().load(new File(args[0]).toURI().toString()), "Cannot load MIDlet");
+        Mobile.getPlatform().runJar();
+        waitScreen("com.SplashScreen");
+        Thread.sleep(4000); // splash timer, then language selection
+        key(53); // English
+        key(56); // sound off
+        key(53);
+        waitScreen("com.Menu");
+        key(53); waitScreen("com.LevelSelection");
+        key(53); waitScreen("com.GameHelp");
+        key(53); waitScreen("com.StoryScreen");
+        key(53); key(53); key(53);
+        waitScreen("com.GameScreen");
+        Object game = Mobile.getDisplay().getCurrent();
+        Thread.sleep(1800);
+        Object scene = field(game, "scene");
+        Method getFrame = scene.getClass().getMethod("getFrame");
+        int frame = ((Integer)getFrame.invoke(scene)).intValue();
+        check(frame > 0, "Scene did not update");
+        int[] pixels = Mobile.getPlatform().getLcdFrontbuffer().getDataBuffer();
+        int min = pixels[0], max = pixels[0];
+        for (int i = 1; i < pixels.length; i++) { min = Math.min(min, pixels[i]); max = Math.max(max, pixels[i]); }
+        check(min != max, "Display remained a uniform colour");
+        key(-7); // pause
+        check(((Boolean)field(game, "paused")).booleanValue(), "Pause did not open");
+        key(48); // developer mode
+        check(((Boolean)field(game, "developerMode")).booleanValue(), "Developer mode did not enable");
+        Object player = field(game, "player");
+        Method hp = player.getClass().getMethod("getHp");
+        Method damage = player.getClass().getMethod("damage", player.getClass().getSuperclass(), Integer.TYPE);
+        int before = ((Integer)hp.invoke(player)).intValue();
+        damage.invoke(player, new Object[] { null, Integer.valueOf(5) });
+        check(((Integer)hp.invoke(player)).intValue() == before, "God mode did not protect player");
+        key(48); // developer mode off
+        damage.invoke(player, new Object[] { null, Integer.valueOf(5) });
+        check(((Integer)hp.invoke(player)).intValue() == before - 5, "Damage did not resume");
+        key(-6); // resume
+        check(!((Boolean)field(game, "paused")).booleanValue(), "Pause did not close");
+        key(35); key(49); key(51); // weapon and look controls
+        Thread.sleep(700);
+        check(((Integer)getFrame.invoke(scene)).intValue() > frame, "Scene did not resume");
+        System.out.println("PASS: startup, first 3D scene, pause, developer mode and input");
+        System.exit(0);
+    }
+}
