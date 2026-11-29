@@ -11,3 +11,4 @@ mkdir -p build/tests
 "$JAVA_HOME/bin/java" -cp build/tests com.ScenarioTest
 python3 tests/check_story.py
 python3 tests/check_triggers.py
+python3 tests/check_test_room.py

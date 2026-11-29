@@ -44,7 +44,9 @@ def atlas():
 
 def geometry():
     verts, uvs, tris = [], [], []
-    def quad(points, tile):
+    def quad(points, tile, flip=False):
+        if flip:
+            points = list(reversed(points))
         start = len(verts)
         verts.extend(points)
         # Slight inset prevents bleeding into adjacent atlas tiles.
@@ -53,22 +55,23 @@ def geometry():
         uvs.extend([(u0, v1), (u0, v0), (u1, v0), (u1, v1)])
         tris.extend([(start, start + 1, start + 2), (start, start + 2, start + 3)])
 
-    # Clockwise from outside: the front of each surface faces the interior.
+    # M3G front faces point toward the interior. Reverse vertical faces and
+    # barrel faces, whose authored points otherwise point the wrong way.
     quad([(-5000,0,-8000),(-5000,0,8000),(5000,0,8000),(5000,0,-8000)], 3)
     quad([(-5000,3600,8000),(-5000,3600,-8000),(5000,3600,-8000),(5000,3600,8000)], 0)
-    quad([(-5000,0,8000),(-5000,3600,8000),(-5000,3600,-8000),(-5000,0,-8000)], 0)
-    quad([(5000,0,-8000),(5000,3600,-8000),(5000,3600,8000),(5000,0,8000)], 0)
-    quad([(-5000,0,-8000),(-5000,3600,-8000),(5000,3600,-8000),(5000,0,-8000)], 0)
-    quad([(5000,0,8000),(5000,3600,8000),(-5000,3600,8000),(-5000,0,8000)], 0)
+    quad([(-5000,0,8000),(-5000,3600,8000),(-5000,3600,-8000),(-5000,0,-8000)], 0, True)
+    quad([(5000,0,-8000),(5000,3600,-8000),(5000,3600,8000),(5000,0,8000)], 0, True)
+    quad([(-5000,0,-8000),(-5000,3600,-8000),(5000,3600,-8000),(5000,0,-8000)], 0, True)
+    quad([(5000,0,8000),(5000,3600,8000),(-5000,3600,8000),(-5000,0,8000)], 0, True)
     # Door is a decorative panel just in front of the end wall, not yet interactive.
-    quad([(-1200,0,-7970),(-1200,3000,-7970),(1200,3000,-7970),(1200,0,-7970)], 1)
+    quad([(-1200,0,-7970),(-1200,3000,-7970),(1200,3000,-7970),(1200,0,-7970)], 1, True)
     # An angular barrel, with solid sides and top for collision.
     x0,x1,z0,z1,y = 2300,3300,-4500,-3500,1400
-    quad([(x0,0,z1),(x0,y,z1),(x1,y,z1),(x1,0,z1)], 2)
-    quad([(x1,0,z0),(x1,y,z0),(x0,y,z0),(x0,0,z0)], 2)
-    quad([(x0,0,z0),(x0,y,z0),(x0,y,z1),(x0,0,z1)], 2)
-    quad([(x1,0,z1),(x1,y,z1),(x1,y,z0),(x1,0,z0)], 2)
-    quad([(x0,y,z1),(x0,y,z0),(x1,y,z0),(x1,y,z1)], 2)
+    quad([(x0,0,z1),(x0,y,z1),(x1,y,z1),(x1,0,z1)], 2, True)
+    quad([(x1,0,z0),(x1,y,z0),(x0,y,z0),(x0,0,z0)], 2, True)
+    quad([(x0,0,z0),(x0,y,z0),(x0,y,z1),(x0,0,z1)], 2, True)
+    quad([(x1,0,z1),(x1,y,z1),(x1,y,z0),(x1,0,z0)], 2, True)
+    quad([(x0,y,z1),(x0,y,z0),(x1,y,z0),(x1,y,z1)], 2, True)
     assert len(verts) <= 256
     lo = tuple(min(v[i] for v in verts) for i in range(3))
     hi = tuple(max(v[i] for v in verts) for i in range(3))
