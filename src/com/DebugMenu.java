@@ -15,7 +15,7 @@ final class DebugMenu extends GUIScreen {
 		this.main = main;
 		this.menu = menu;
 		this.setFont(main.getFont());
-		this.setSoftKeysNames((String) null, main.getGameText$6783a6a7().getString("BACK"));
+		this.setSoftKeysNames(main.getGameText$6783a6a7().getString("TEST_ROOM"), main.getGameText$6783a6a7().getString("BACK"));
 		int var7 = this.getWidth() / 15;
 		int var3 = this.getHeight() / 13;
 		int var4 = this.getWidth() - var7 * 2;
@@ -39,6 +39,17 @@ final class DebugMenu extends GUIScreen {
 		this.text.draw(g);
 		this.drawSoftKeys(g);
 	}
+
+    protected final void onLeftSoftKey() { onKey5(); }
+
+    protected final void onKey5() {
+        this.menu.destroy();
+        this.destroy();
+        GameScreen screen = new GameScreen(this.main, "/test_room.txt", 0, null);
+        screen.start();
+        this.main.setCurrent(screen);
+        screen.repaint();
+    }
 
 	protected final void onRightSoftKey() {
 		this.main.setCurrent(this.menu);

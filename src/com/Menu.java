@@ -14,7 +14,7 @@ public final class Menu extends Selectable {
       try {
          this.main = main;
          IniFile var2 = main.getGameText$6783a6a7();
-         String[] var3 = new String[]{var2.getString("START_GAME"), var2.getString("HELP"), var2.getString("OPTIONS"), var2.getString("EXIT"), "DEBUG MENU"};
+         String[] var3 = new String[]{var2.getString("START_GAME"), var2.getString("HELP"), var2.getString("OPTIONS"), var2.getString("EXIT"), var2.getString("DEBUG_MENU")};
          this.set(main.getFont(), var3, var2.getString("SELECT"), (String)null);
          this.background = Arsenal.resize(Image.createImage("/background.png"), this.getWidth(), this.getHeight());
       } catch (Exception var4) {

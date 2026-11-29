@@ -6,6 +6,7 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 mkdir -p build/emulator-test build/emulator-data
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -cp "$FREEJ2ME_CLASSES" -d build/emulator-test tests/emulator/Smoke.java
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -cp "$FREEJ2ME_CLASSES" -d build/emulator-test tests/emulator/Smoke.java tests/emulator/RoomSmoke.java
 cd "$ROOT/build/emulator-data"
 "$JAVA_HOME/bin/java" -Djava.awt.headless=true -Dfile.encoding=ISO_8859_1 -cp "$ROOT/build/emulator-test:$FREEJ2ME_CLASSES:$FREEJ2ME_RESOURCES" Smoke "$ROOT/dist/PointOfReference.jar" "$ROOT/build/emulator-data/"
+"$JAVA_HOME/bin/java" -Djava.awt.headless=true -Dfile.encoding=ISO_8859_1 -cp "$ROOT/build/emulator-test:$FREEJ2ME_CLASSES:$FREEJ2ME_RESOURCES" RoomSmoke "$ROOT/dist/PointOfReference.jar" "$ROOT/build/emulator-data/"
