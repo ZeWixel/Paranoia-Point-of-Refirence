@@ -6,6 +6,7 @@ The room is a single mesh with inward-facing walls, and all positions are in
 engine units. Atlas artwork is procedural and is not extracted from screenshots.
 """
 from pathlib import Path
+from PIL import Image, ImageEnhance
 import random
 import struct
 
@@ -39,7 +40,15 @@ def atlas():
     header = b'BM' + struct.pack('<IHHI', offset + 128 * 128, 0, 0, offset)
     header += struct.pack('<IiiHHIIiiII', 40, 128, 128, 1, 8, 0, 128 * 128, 2835, 2835, 256, 0)
     table = b''.join(bytes((b, g, r, 0)) for r, g, b in palette)
-    (RES / 'test_room.bmp').write_bytes(header + table + b''.join(reversed(pixels)))
+    output = RES / 'test_room.bmp'
+    output.write_bytes(header + table + b''.join(reversed(pixels)))
+    # Replace procedural concrete/floor with CC0 photographic materials.
+    image = Image.open(output).convert('RGB')
+    for source, xy in [('chipped_concrete_256.png', (0, 0)), ('concrete_floor_03_256.png', (64, 64))]:
+        tex = Image.open(ROOT / 'assets' / 'textures' / source).convert('RGB')
+        tex = ImageEnhance.Brightness(tex.resize((64, 64), Image.Resampling.LANCZOS)).enhance(0.72)
+        image.paste(tex, xy)
+    image.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(output, 'BMP')
 
 
 def geometry():
