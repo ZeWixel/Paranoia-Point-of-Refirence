@@ -44,16 +44,36 @@ def atlas():
 
 def geometry():
     verts, uvs, tris = [], [], []
+    # A 62-pixel tile spans 2000 world units in both directions, across all
+    # surfaces. Atlas sub-rectangles cannot repeat independently in M3G, so
+    # geometry is split at the tile boundaries instead of repeating the atlas.
+    tile_world = 2000
+    uv_span = 124  # half-texel units: 62 pixels in a 128x128 atlas
+
     def quad(points, tile, flip=False):
         if flip:
             points = list(reversed(points))
-        start = len(verts)
-        verts.extend(points)
-        # Slight inset prevents bleeding into adjacent atlas tiles.
-        u0, v0 = ((tile % 2) * 128 + 2, (tile // 2) * 128 + 2)
-        u1, v1 = u0 + 124, v0 + 124
-        uvs.extend([(u0, v1), (u0, v0), (u1, v0), (u1, v1)])
-        tris.extend([(start, start + 1, start + 2), (start, start + 2, start + 3)])
+        p0, p1, p2, p3 = points
+        u_vec = tuple(p3[i] - p0[i] for i in range(3))
+        v_vec = tuple(p1[i] - p0[i] for i in range(3))
+        # The authored surfaces are axis-aligned rectangles.
+        u_len, v_len = sum(map(abs, u_vec)), sum(map(abs, v_vec))
+        assert u_len and v_len
+        def point(u, v):
+            return tuple(p0[i] + u_vec[i] * u // u_len + v_vec[i] * v // v_len for i in range(3))
+        base_u = (tile % 2) * 128 + 2
+        base_v = (tile // 2) * 128 + 2
+        for u in range(0, u_len, tile_world):
+            du = min(tile_world, u_len - u)
+            for v in range(0, v_len, tile_world):
+                dv = min(tile_world, v_len - v)
+                start = len(verts)
+                verts.extend([point(u,v), point(u,v+dv), point(u+du,v+dv), point(u+du,v)])
+                # Partial edge tiles sample only the matching part of the image.
+                uu = base_u + uv_span * du // tile_world
+                vv = base_v + uv_span * dv // tile_world
+                uvs.extend([(base_u,vv), (base_u,base_v), (uu,base_v), (uu,vv)])
+                tris.extend([(start,start+1,start+2), (start,start+2,start+3)])
 
     # M3G front faces point toward the interior. Reverse vertical faces and
     # barrel faces, whose authored points otherwise point the wrong way.
@@ -64,7 +84,7 @@ def geometry():
     quad([(-5000,0,-8000),(-5000,3600,-8000),(5000,3600,-8000),(5000,0,-8000)], 0, True)
     quad([(5000,0,8000),(5000,3600,8000),(-5000,3600,8000),(-5000,0,8000)], 0, True)
     # Door is a decorative panel just in front of the end wall, not yet interactive.
-    quad([(-1200,0,-7970),(-1200,3000,-7970),(1200,3000,-7970),(1200,0,-7970)], 1, True)
+    quad([(-1000,0,-7970),(-1000,2000,-7970),(1000,2000,-7970),(1000,0,-7970)], 1, True)
     # An angular barrel, with solid sides and top for collision.
     x0,x1,z0,z1,y = 2300,3300,-4500,-3500,1400
     quad([(x0,0,z1),(x0,y,z1),(x1,y,z1),(x1,0,z1)], 2, True)
@@ -72,7 +92,7 @@ def geometry():
     quad([(x0,0,z0),(x0,y,z0),(x0,y,z1),(x0,0,z1)], 2, True)
     quad([(x1,0,z1),(x1,y,z1),(x1,y,z0),(x1,0,z0)], 2, True)
     quad([(x0,y,z1),(x0,y,z0),(x1,y,z0),(x1,y,z1)], 2, True)
-    assert len(verts) <= 256
+    assert len(verts) <= 32767
     lo = tuple(min(v[i] for v in verts) for i in range(3))
     hi = tuple(max(v[i] for v in verts) for i in range(3))
     assert all(hi[i] - lo[i] >= 256 for i in range(3))
@@ -82,7 +102,8 @@ def geometry():
     for p in verts: data += struct.pack('>3h', *p)
     for uv in uvs: data += struct.pack('>2h', *uv)
     data += struct.pack('>HHHHH', 0, len(tris), 1, 0, len(tris))
-    for tri in tris: data += bytes(tri)
+    for tri in tris:
+        data += bytes(tri) if len(verts) <= 256 else struct.pack('>3H', *tri)
     (RES / 'test_room.3d2').write_bytes(data)
 
 if __name__ == '__main__':
