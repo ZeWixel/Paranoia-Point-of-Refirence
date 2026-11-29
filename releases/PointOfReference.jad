@@ -3,6 +3,6 @@ MIDlet-Version: 0.1.0
 MIDlet-Vendor: Community
 MIDlet-1: Point of Reference, /icon.png, home.Main
 MIDlet-Jar-URL: PointOfReference.jar
-MIDlet-Jar-Size: 779695
+MIDlet-Jar-Size: 799955
 MicroEdition-Configuration: CLDC-1.1
 MicroEdition-Profile: MIDP-2.0

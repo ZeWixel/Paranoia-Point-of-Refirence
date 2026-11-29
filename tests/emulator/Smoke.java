@@ -83,7 +83,7 @@ public final class Smoke {
         Object character = player.getClass().getMethod("getCharacter").invoke(player);
         Object position = character.getClass().getMethod("getPosition").invoke(character);
         position.getClass().getMethod("set", Integer.TYPE, Integer.TYPE, Integer.TYPE)
-                .invoke(position, Integer.valueOf(12061), Integer.valueOf(-4200), Integer.valueOf(17574));
+                .invoke(position, Integer.valueOf(-1800), Integer.valueOf(0), Integer.valueOf(1000));
         long deadline = System.currentTimeMillis() + 3000;
         while (field(game, "storyMessage") == null && System.currentTimeMillis() < deadline) Thread.sleep(50);
         check("RADIO: THEY ARE CLOSE.".equals(field(game, "storyMessage")), "Location script did not fire: " + field(game, "storyMessage"));
@@ -102,7 +102,7 @@ public final class Smoke {
         javax.imageio.ImageIO.write(subtitleImage, "png", new File(args[1], "radio-overlay.png"));
         // Fire the second trigger while the first dialogue is still on screen.
         position.getClass().getMethod("set", Integer.TYPE, Integer.TYPE, Integer.TYPE)
-                .invoke(position, Integer.valueOf(63547), Integer.valueOf(-7550), Integer.valueOf(38427));
+                .invoke(position, Integer.valueOf(0), Integer.valueOf(0), Integer.valueOf(-14500));
         long untilSecond = System.currentTimeMillis() + 18000;
         boolean sawReply = false, sawNextTrigger = false;
         while (System.currentTimeMillis() < untilSecond && !sawNextTrigger) {

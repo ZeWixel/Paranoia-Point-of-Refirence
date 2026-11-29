@@ -3,7 +3,7 @@
 
 3D2 is the engine's compact big-endian format, not a general-purpose exporter.
 The room is a single mesh with inward-facing walls, and all positions are in
-engine units. Atlas artwork is procedural and is not extracted from screenshots.
+engine units. The atlas uses CC0 concrete photos and procedural door/metal tiles.
 """
 from pathlib import Path
 from PIL import Image, ImageEnhance
@@ -51,7 +51,7 @@ def atlas():
     image.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(output, 'BMP')
 
 
-def geometry():
+def geometry(mission=False):
     verts, uvs, tris = [], [], []
     # A 62-pixel tile spans 2000 world units in both directions, across all
     # surfaces. Atlas sub-rectangles cannot repeat independently in M3G, so
@@ -99,7 +99,8 @@ def geometry():
     quad([(-1100,2800,-8000),(-1100,2800,-12000),(1100,2800,-12000),(1100,2800,-8000)], 0)
     quad([(-1100,0,-8000),(-1100,2800,-8000),(-1100,2800,-12000),(-1100,0,-12000)], 0, True)
     quad([(1100,0,-12000),(1100,2800,-12000),(1100,2800,-8000),(1100,0,-8000)], 0, True)
-    quad([(-1100,0,-12000),(-1100,2800,-12000),(1100,2800,-12000),(1100,0,-12000)], 0, True)
+    if not mission:
+        quad([(-1100,0,-12000),(-1100,2800,-12000),(1100,2800,-12000),(1100,0,-12000)], 0, True)
     quad([(5000,0,8000),(5000,3600,8000),(-5000,3600,8000),(-5000,0,8000)], 0, True)
     # An angular barrel, with solid sides and top for collision.
     x0,x1,z0,z1,y = 2300,3300,-4500,-3500,1400
@@ -108,6 +109,25 @@ def geometry():
     quad([(x0,0,z0),(x0,y,z0),(x0,y,z1),(x0,0,z1)], 2, True)
     quad([(x1,0,z1),(x1,y,z1),(x1,y,z0),(x1,0,z0)], 2, True)
     quad([(x0,y,z1),(x0,y,z0),(x1,y,z0),(x1,y,z1)], 2, True)
+    if mission:
+        # Second chamber beyond the passage. An open throat at z=-12000
+        # connects it to the first room; the rest of that wall faces inward.
+        quad([(-4000,0,-20000),(-4000,0,-12000),(4000,0,-12000),(4000,0,-20000)], 3)
+        quad([(-4000,3600,-12000),(-4000,3600,-20000),(4000,3600,-20000),(4000,3600,-12000)], 0)
+        quad([(-4000,0,-12000),(-4000,3600,-12000),(-4000,3600,-20000),(-4000,0,-20000)], 0, True)
+        quad([(4000,0,-20000),(4000,3600,-20000),(4000,3600,-12000),(4000,0,-12000)], 0, True)
+        quad([(-4000,0,-20000),(-4000,3600,-20000),(4000,3600,-20000),(4000,0,-20000)], 0, True)
+        quad([(4000,0,-12000),(4000,3600,-12000),(1100,3600,-12000),(1100,0,-12000)], 0, True)
+        quad([(-1100,0,-12000),(-1100,3600,-12000),(-4000,3600,-12000),(-4000,0,-12000)], 0, True)
+        quad([(1100,2800,-12000),(1100,3600,-12000),(-1100,3600,-12000),(-1100,2800,-12000)], 0, True)
+        # Low equipment crate against the right-hand wall.
+        x0,x1,z0,z1,y = 2500,3500,-17500,-15500,1000
+        quad([(x0,0,z1),(x0,y,z1),(x1,y,z1),(x1,0,z1)], 2, True)
+        quad([(x1,0,z0),(x1,y,z0),(x0,y,z0),(x0,0,z0)], 2, True)
+        quad([(x0,0,z0),(x0,y,z0),(x0,y,z1),(x0,0,z1)], 2, True)
+        quad([(x1,0,z1),(x1,y,z1),(x1,y,z0),(x1,0,z0)], 2, True)
+        quad([(x0,y,z1),(x0,y,z0),(x1,y,z0),(x1,y,z1)], 2, True)
+
     def write_mesh(filename):
         assert len(verts) <= 32767
         lo = tuple(min(v[i] for v in verts) for i in range(3))
@@ -125,7 +145,7 @@ def geometry():
             data += bytes(tri) if len(verts) <= 256 else struct.pack('>3H', *tri)
         (RES / filename).write_bytes(data)
 
-    write_mesh('test_room.3d2')
+    write_mesh('lab_entry.3d2' if mission else 'test_room.3d2')
     verts[:], uvs[:], tris[:] = [], [], []
     # Separate moving panel, originally located just inside the room.
     quad([(-1100,0,-7970),(-1100,2800,-7970),(1100,2800,-7970),(1100,0,-7970)], 1, True)
@@ -134,4 +154,5 @@ def geometry():
 if __name__ == '__main__':
     atlas()
     geometry()
-    print('Generated test room, sliding door and texture atlas')
+    geometry(mission=True)
+    print('Generated test room, lab entry, sliding door and texture atlas')
