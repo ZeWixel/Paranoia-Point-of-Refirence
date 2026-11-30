@@ -26,3 +26,8 @@ samples of the standing enemy because its own face is not clearly visible.
 The user considers noncommercial use of the collage to be fair use; that
 characterization has not been independently verified and may depend on the
 jurisdiction and actual use.
+
+Repeating laboratory wall, floor, ceiling, metal and pipe tiles are processed
+by `tools/seamless.py`: opposite inset UV borders are blended and match after
+8-bit quantization. Standalone prop graphics such as lamps, doors and cabinets
+are not intended as repeating surfaces and are not forced to be seamless.

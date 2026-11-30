@@ -2,6 +2,7 @@
 """Build a J2ME-friendly 256x256 atlas from credited CC0 concrete photos."""
 from pathlib import Path
 from PIL import Image, ImageEnhance, ImageOps, ImageDraw
+from seamless import seamless
 root = Path(__file__).resolve().parents[1]
 base = root / 'assets/textures'
 wall = Image.open(base / 'chipped_concrete_256.png').convert('RGB').resize((64,64), Image.Resampling.LANCZOS)
@@ -60,6 +61,9 @@ entry_wall = reference_tile((4, 78, 43, 143))
 # Use 4x4 atlas so new materials do not affect the separate door atlas.
 atlas=Image.new('RGB',(256,256),(30,30,30))
 for index,image in enumerate([plaster,stone,metal,checker,paint,ceiling,lamp,cabinet,barrel,pipe,entry_floor,entry_ceiling,entry_wall]):
+    # Architectural surfaces repeat; individual lamp, cabinet and drum images
+    # intentionally retain their designed edges and are not tiling materials.
+    if index in (0,1,2,3,4,5,9,10,11,12): image=seamless(image)
     atlas.paste(image,((index%4)*64,(index//4)*64))
 atlas.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(root/'res/lab_materials.bmp','BMP')
 print('Generated photographic lab material atlas')

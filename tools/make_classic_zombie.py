@@ -60,7 +60,7 @@ atlas.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.
 import math
 from enemy_mesh import Mesh, write
 
-def mesh(phase):
+def mesh(phase, attack=0):
     m=Mesh()
     sway=math.sin(phase)
     twist=math.cos(phase)*14
@@ -73,9 +73,9 @@ def mesh(phase):
         swing=side*sway
         # Limbs overlap at the joints while moving in opposite directions.
         shoulder=(side*235,1325+bob,5)
-        elbow=(side*300,1060+bob,-65+swing*95)
-        wrist=(side*320,820+bob,15+swing*155)
-        hand=(side*320,735+bob,45+swing*155)
+        elbow=(side*300,1060+bob+160*attack,-65+swing*95+150*attack)
+        wrist=(side*320,820+bob+350*attack,15+swing*155+370*attack)
+        hand=(side*320,735+bob+400*attack,45+swing*155+430*attack)
         m.segment(elbow,shoulder,76,92,72,85,1)
         m.segment(wrist,elbow,58,75,60,72,1)
         m.segment(hand,wrist,55,61,55,60,3)
@@ -88,5 +88,6 @@ def mesh(phase):
                   (side*120,55+max(0,swing)*45,foot[2]+105),70,65,45,40,2)
     return m
 frames=[mesh(2*math.pi*i/8) for i in range(8)]
+frames += [mesh(0, amount) for amount in (0, .45, 1, .35)]
 write(root/'res/classic_zombie.3d2',frames)
-print('Generated faceted classic zombie with eight gait poses')
+print('Generated faceted classic zombie with gait and attack poses')

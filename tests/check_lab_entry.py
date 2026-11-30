@@ -28,7 +28,15 @@ for i in range(n//4):
     points=(a,b,c,d)
     barrel=all(2300 <= v[0] <= 3300 and -4500 <= v[2] <= -3500 and 0 <= v[1] <= 1400 for v in points)
     lid=barrel and all(v[1] == 1400 for v in points)
-    if barrel and not lid:
+    boxes = [(-4000,-2800,0,1600,-15100,-14400), (2800,4000,0,1600,-15100,-14400),
+             (-1650,-1450,0,2800,-20250,-20000), (1450,1650,0,2800,-20250,-20000),
+             (-5000,-4600,2900,3400,-6000,5000), (4600,5000,2900,3400,-6000,5000),
+             (-1400,-1220,0,1500,-25100,-24400), (1220,1400,0,1100,-22500,-21700)]
+    box = next((box for box in boxes if all(box[0] <= v[0] <= box[1] and box[2] <= v[1] <= box[3] and box[4] <= v[2] <= box[5] for v in points)), None)
+    if box is not None:
+        centre=((box[0]+box[1])/2, (box[2]+box[3])/2, (box[4]+box[5])/2)
+        expected=tuple(sum(v[j] for v in points)/4-centre[j] for j in range(3))
+    elif barrel and not lid:
         expected=(sum(v[0]-2800 for v in points),0,sum(v[2]+4000 for v in points))
     elif a[1] == b[1] == c[1] == d[1]:
         expected = (0, -1 if a[1] in (2790,2800,3590,3600) else 1, 0)
@@ -39,7 +47,7 @@ for i in range(n//4):
             assert min(v[1] for v in (a,b,c,d)) >= 2800 or max(v[2] for v in (a,b,c,d)) <= -18000 or min(v[2] for v in (a,b,c,d)) >= -16000
             expected = (1 if norm[0] > 0 else -1, 0, 0)
     elif a[2] == b[2] == c[2] == d[2]:
-        expected = (0,0, -1 if a[2] in (8000,-12000,-26000,-4500,-14000,-15000,-18500,-25300,-30000,-31000) else 1)
+        expected = (0,0, -1 if a[2] in (6500,8000,-12000,-26000,-4500,-14000,-15000,-18500,-25300,-30000,-31000) else 1)
         # Neither of the two door openings may be sealed at player height.
         if a[2] in (-8000,-12000,-20000,-26000):
             gap = 1100 if a[2] in (-8000,-12000) else 1400
@@ -83,3 +91,14 @@ assert any(all(v[1] == 3600 and -8000 <= v[2] <= 8000 for v in verts[i*4:i*4+4])
 assert any(all(v[0] == -5000 for v in verts[i*4:i*4+4])
            and material_at(i) == 12 for i in range(n//4))
 print('Reference-derived entry floor, ceiling and wall materials assigned')
+
+# Test the actual indexed output at the inset UV boundaries. Palette indices
+# are compared after quantization, not just the source photographs.
+offset=struct.unpack_from('<I',atlas,10)[0]
+def pixel(x,y): return atlas[offset+(255-y)*256+x]
+for tile in (0,1,2,3,4,5,9,10,11,12):
+    x=(tile%4)*64; y=(tile//4)*64
+    for i in range(1,64):
+        assert pixel(x+1,y+i)==pixel(x+63,y+i), (tile,'horizontal',i)
+        assert pixel(x+i,y+1)==pixel(x+i,y+63), (tile,'vertical',i)
+print('Repeating architectural atlas tiles have matching inset edges')

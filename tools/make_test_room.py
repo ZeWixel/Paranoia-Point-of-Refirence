@@ -96,10 +96,11 @@ def geometry(mission=False):
 
     # M3G front faces point toward the interior. Reverse vertical faces and
     # barrel faces, whose authored points otherwise point the wrong way.
-    quad([(-5000,0,-8000),(-5000,0,8000),(5000,0,8000),(5000,0,-8000)], 10 if mission else 3)
-    quad([(-5000,3600,8000),(-5000,3600,-8000),(5000,3600,-8000),(5000,3600,8000)], 11 if mission else 0)
-    quad([(-5000,0,8000),(-5000,3600,8000),(-5000,3600,-8000),(-5000,0,-8000)], 12 if mission else 0, True)
-    quad([(5000,0,-8000),(5000,3600,-8000),(5000,3600,8000),(5000,0,8000)], 12 if mission else 0, True)
+    rear = 6500 if mission else 8000
+    quad([(-5000,0,-8000),(-5000,0,rear),(5000,0,rear),(5000,0,-8000)], 10 if mission else 3)
+    quad([(-5000,3600,rear),(-5000,3600,-8000),(5000,3600,-8000),(5000,3600,rear)], 11 if mission else 0)
+    quad([(-5000,0,rear),(-5000,3600,rear),(-5000,3600,-8000),(-5000,0,-8000)], 12 if mission else 0, True)
+    quad([(5000,0,-8000),(5000,3600,-8000),(5000,3600,rear),(5000,0,rear)], 12 if mission else 0, True)
     # End wall around a real opening. The passage is 2200 units wide.
     quad([(-5000,0,-8000),(-5000,3600,-8000),(-1100,3600,-8000),(-1100,0,-8000)], 12 if mission else 0, True)
     quad([(1100,0,-8000),(1100,3600,-8000),(5000,3600,-8000),(5000,0,-8000)], 12 if mission else 0, True)
@@ -111,7 +112,7 @@ def geometry(mission=False):
     quad([(1100,0,-12000),(1100,2800,-12000),(1100,2800,-8000),(1100,0,-8000)], 12 if mission else 0, True)
     if not mission:
         quad([(-1100,0,-12000),(-1100,2800,-12000),(1100,2800,-12000),(1100,0,-12000)], 12 if mission else 0, True)
-    quad([(5000,0,8000),(5000,3600,8000),(-5000,3600,8000),(-5000,0,8000)], 12 if mission else 0, True)
+    quad([(5000,0,rear),(5000,3600,rear),(-5000,3600,rear),(-5000,0,rear)], 12 if mission else 0, True)
     # Six-sided upright drum: radius 500, solid sides and a closed top.
     # The ring is counterclockwise viewed from above. Side faces point out.
     cx, cz, y = 2800, -4000, 1400
@@ -196,6 +197,18 @@ def geometry(mission=False):
             quad([(x0,y0,z0),(x0,y1,z0),(x0,y1,z1),(x0,y0,z1)],tile,True)
             quad([(x1,y0,z1),(x1,y1,z1),(x1,y1,z0),(x1,y0,z0)],tile,True)
             quad([(x0,y1,z1),(x0,y1,z0),(x1,y1,z0),(x1,y1,z1)],tile,True)
+        # Reworked entry: low partitions make the second chamber read as an
+        # abandoned checkpoint, while preserving a 5600-unit central lane.
+        # At the next doorway, shallow masonry jambs frame the narrow hall.
+        block(-4000,-2800,0,1600,-15100,-14400,2)
+        block(2800,4000,0,1600,-15100,-14400,2)
+        block(-1650,-1450,0,2800,-20250,-20000,1)
+        block(1450,1650,0,2800,-20250,-20000,1)
+        # Ceiling ribs and broken wall projections are outside the walking lane.
+        block(-5000,-4600,2900,3400,-6000,5000,2)
+        block(4600,5000,2900,3400,-6000,5000,2)
+        block(-1400,-1220,0,1500,-25100,-24400,1)
+        block(1220,1400,0,1100,-22500,-21700,1)
         block(7700,8700,0,2100,-18500,-17000,7)
         block(-3650,-2750,0,2100,-30000,-28000,7)
         block(2750,3650,0,1400,-31000,-29500,7)

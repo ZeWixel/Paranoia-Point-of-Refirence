@@ -6,9 +6,9 @@ def read(path):
     data=Path(path).read_bytes()
     assert data[:4] == b'3D2\0'
     version, scale, uvscale, *header = struct.unpack_from('>Hff6hH',data,4)
-    assert (version,scale,uvscale,header[-1]) == (0,256.,256.,8)
+    assert (version,scale,uvscale,header[-1]) == (0,256.,256.,12)
     pos=28; frames=[]; uv0=indices0=None
-    for frame in range(8):
+    for frame in range(12):
         flags,*bounds,n=struct.unpack_from('>I6hH',data,pos); pos+=18
         assert flags==2 and 256<n<1500
         axes=[bounds[i+3]-bounds[i]<256 for i in range(3)]
@@ -34,7 +34,18 @@ def read(path):
             assert normal != (0,0,0), (frame,i,'degenerate face')
         frames.append(verts)
     assert pos==len(data)
-    assert len({tuple(f) for f in frames})>=6
+    # Adjacent triangle normals must not reverse: interpolating corresponding
+    # vertices through an inside-out frame would collapse the mesh.
+    def normal(vertices, a, b, c):
+        a,b,c=vertices[a],vertices[b],vertices[c]
+        ab=[b[k]-a[k] for k in range(3)]; ac=[c[k]-a[k] for k in range(3)]
+        return (ab[1]*ac[2]-ab[2]*ac[1],ab[2]*ac[0]-ab[0]*ac[2],ab[0]*ac[1]-ab[1]*ac[0])
+    for a,b in [(i,(i+1)%8) for i in range(8)]+[(8,9),(9,10),(10,11),(11,8)]:
+        for i in range(0,len(indices0),3):
+            n1=normal(frames[a],*indices0[i:i+3]); n2=normal(frames[b],*indices0[i:i+3])
+            assert sum(n1[j]*n2[j] for j in range(3)) > 0, (a,b,i)
+    assert len({tuple(f) for f in frames[:8]})>=6
+    assert frames[8] == frames[0] and frames[9] != frames[10] and frames[10] != frames[11]
     # Including the cycle wrap, adjacent poses may not teleport a limb.
     changes=[]
     for i in range(8):

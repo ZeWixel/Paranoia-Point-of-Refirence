@@ -35,14 +35,53 @@ public final class ChapterSmoke {
         RoomSmoke.check(bots.length == 2 && bots[0].getClass().getName().equals("com.Zombie") && bots[1].getClass().getName().equals("com.Crawler"), "Expected exactly one of each enemy");
         RoomSmoke.key(-7, 120);
         for (int i = 0; i < bots.length; i++) {
-            Object anim = RoomSmoke.field(bots[i], "anim");
-            java.lang.reflect.Method setFrame = anim.getClass().getMethod("setFrame", Integer.TYPE);
-            java.lang.reflect.Method getMesh = anim.getClass().getMethod("getMesh");
-            setFrame.invoke(anim, 0); Object first = getMesh.invoke(anim);
-            setFrame.invoke(anim, 1024); Object second = getMesh.invoke(anim);
-            setFrame.invoke(anim, 8192); Object looped = getMesh.invoke(anim);
-            RoomSmoke.check(first != second && first == looped, "Enemy animation did not advance and loop");
+            Object liveAnim = RoomSmoke.field(bots[i], "anim");
+            Object meshes = RoomSmoke.field(liveAnim, "frames");
+            Class type = liveAnim.getClass();
+            Object anim = type.getConstructor(meshes.getClass(), Boolean.TYPE).newInstance(meshes, Boolean.TRUE);
+            java.lang.reflect.Method setFrame = type.getMethod("setFrame", Integer.TYPE);
+            java.lang.reflect.Method setRange = type.getMethod("setFrame", Integer.TYPE, Integer.TYPE, Integer.TYPE);
+            java.lang.reflect.Method getMesh = type.getMethod("getMesh");
+            RoomSmoke.check(getMesh.invoke(anim) != getMesh.invoke(liveAnim), "Animations share a mutable mesh");
+            setFrame.invoke(anim, 0); short[] first = ((short[])RoomSmoke.field(anim, "scratch")).clone();
+            setFrame.invoke(anim, 512); short[] halfway = ((short[])RoomSmoke.field(anim, "scratch")).clone();
+            setFrame.invoke(anim, 1024); short[] second = ((short[])RoomSmoke.field(anim, "scratch")).clone();
+            boolean moved = false;
+            for (int j = 0; j < first.length; j++) {
+                if (first[j] != second[j]) moved = true;
+                RoomSmoke.check(halfway[j] == ((first[j] + second[j]) >> 1), "Incorrect interpolated position");
+            }
+            RoomSmoke.check(moved, "Enemy animation did not move");
+            setFrame.invoke(anim, 8192);
+            RoomSmoke.check(java.util.Arrays.equals(first, (short[])RoomSmoke.field(anim, "scratch")), "Walk animation did not loop");
+            setRange.invoke(anim, 2048, 8, 4);
+            RoomSmoke.check(!java.util.Arrays.equals(first, (short[])RoomSmoke.field(anim, "scratch")), "Attack pose matches walking pose");
         }
+        // Exercise the real attack timing for both bots while the game is paused.
+        Object houseForCombat = scene.getClass().getMethod("getHouse").invoke(scene);
+        java.lang.reflect.Method recompute = houseForCombat.getClass().getMethod("recomputePart", player.getClass().getSuperclass().getSuperclass());
+        RoomSmoke.teleport(player, 0, 0, 5000);
+        for (int i = 0; i < bots.length; i++) {
+            Object bot = bots[i];
+            RoomSmoke.teleport(bot, 0, 0, 4500);
+            recompute.invoke(houseForCombat, bot);
+            java.lang.reflect.Field state = bot.getClass().getDeclaredField("state"); state.setAccessible(true); state.setInt(bot, 2);
+            java.lang.reflect.Field enemy = bot.getClass().getDeclaredField("enemy"); enemy.setAccessible(true); enemy.set(bot, player);
+            java.lang.reflect.Field tick = bot.getClass().getDeclaredField("attackTick"); tick.setAccessible(true); tick.setInt(bot, 0);
+            java.lang.reflect.Field frameField = bot.getClass().getSuperclass().getSuperclass().getDeclaredField("frame"); frameField.setAccessible(true); frameField.setInt(bot, 1);
+            java.lang.reflect.Method action = bot.getClass().getDeclaredMethod("action", scene.getClass()); action.setAccessible(true);
+            player.getClass().getMethod("setHp", Integer.TYPE).invoke(player, 100);
+            for (int j=0; j<5; j++) action.invoke(bot, scene);
+            RoomSmoke.check(((Integer)player.getClass().getMethod("getHp").invoke(player)).intValue() == 100, "Attack hit before impact");
+            action.invoke(bot, scene);
+            RoomSmoke.check(((Integer)player.getClass().getMethod("getHp").invoke(player)).intValue() == 97, "Attack missed its impact");
+            RoomSmoke.teleport(player, -4000, 0, 5000);
+            tick.setInt(bot, 0);
+            for (int j=0; j<6; j++) action.invoke(bot, scene);
+            RoomSmoke.check(((Integer)player.getClass().getMethod("getHp").invoke(player)).intValue() == 97, "Attack hit outside range");
+            RoomSmoke.teleport(player, 0, 0, 5000);
+        }
+        player.getClass().getMethod("setHp", Integer.TYPE).invoke(player, 100);
         if (args.length >= 3 && "developer".equals(args[2])) RoomSmoke.key(48, 120);
         scene.getClass().getMethod("reset").invoke(scene);
         Object house = scene.getClass().getMethod("getHouse").invoke(scene);
