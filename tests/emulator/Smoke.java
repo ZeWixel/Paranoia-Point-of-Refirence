@@ -63,6 +63,24 @@ public final class Smoke {
         check(min != max, "Display remained a uniform colour");
         key(-7); // pause
         check(((Boolean)field(game, "paused")).booleanValue(), "Pause did not open");
+        // Options opened from pause must retain the same paused game instance.
+        key(53); waitScreen("com.Setting");
+        Object main = field(game, "main");
+        key(56); key(56); // vignette
+        key(53);
+        check(!((Boolean)main.getClass().getMethod("isVignette").invoke(main)).booleanValue(), "Vignette did not toggle");
+        key(56); key(53); // crosshair
+        check(!((Boolean)main.getClass().getMethod("isCrosshair").invoke(main)).booleanValue(), "Crosshair did not toggle");
+        key(-7); waitScreen("com.GameScreen");
+        check(Mobile.getDisplay().getCurrent() == game && ((Boolean)field(game, "paused")).booleanValue(), "Options did not return to paused game");
+        javax.microedition.rms.RecordStore store = javax.microedition.rms.RecordStore.openRecordStore("POR_PROGRESS", false);
+        byte[] saved = store.getRecord(1);
+        store.closeRecordStore();
+        check(saved.length >= 11 && saved[9] == 0 && saved[10] == 0, "Options were not saved in RMS");
+        // Restore defaults so other smoke tests share a predictable configuration.
+        key(53); waitScreen("com.Setting");
+        key(56); key(56); key(53); key(56); key(53);
+        key(-7); waitScreen("com.GameScreen");
         key(48); // developer mode
         check(((Boolean)field(game, "developerMode")).booleanValue(), "Developer mode did not enable");
         Object player = field(game, "player");
@@ -112,7 +130,7 @@ public final class Smoke {
             Thread.sleep(50);
         }
         check(sawReply && sawNextTrigger, "Queued radio pages were lost or out of order");
-        System.out.println("PASS: startup, 3D scene, pause, developer mode, input and queued location dialogue");
+        System.out.println("PASS: startup, 3D scene, pause options and RMS, developer mode, input and queued location dialogue");
         System.exit(0);
     }
 }

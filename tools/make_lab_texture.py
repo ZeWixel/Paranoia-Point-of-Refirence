@@ -48,9 +48,18 @@ d=ImageDraw.Draw(pipe)
 for y in (7,22,37,52):
     d.rectangle((0,y,63,y+5),fill=(38,42,40))
     d.line((0,y+1,63,y+1),fill=(114,119,107))
+# The first screenshot contains only small unobstructed samples. These crops
+# deliberately avoid the HUD, weapon, door and barrel; they are perspective-
+# distorted reference material, not recovered original game textures.
+reference = Image.open(root / 'screenshots.png').convert('RGB')
+def reference_tile(box):
+    return reference.crop(box).resize((64,64), Image.Resampling.LANCZOS)
+entry_floor = reference_tile((5, 164, 78, 193))
+entry_ceiling = reference_tile((30, 18, 100, 57))
+entry_wall = reference_tile((4, 78, 43, 143))
 # Use 4x4 atlas so new materials do not affect the separate door atlas.
 atlas=Image.new('RGB',(256,256),(30,30,30))
-for index,image in enumerate([plaster,stone,metal,checker,paint,ceiling,lamp,cabinet,barrel,pipe]):
+for index,image in enumerate([plaster,stone,metal,checker,paint,ceiling,lamp,cabinet,barrel,pipe,entry_floor,entry_ceiling,entry_wall]):
     atlas.paste(image,((index%4)*64,(index//4)*64))
 atlas.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(root/'res/lab_materials.bmp','BMP')
 print('Generated photographic lab material atlas')

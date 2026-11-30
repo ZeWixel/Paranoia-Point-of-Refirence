@@ -52,3 +52,9 @@ ELIMINATE_TARGET=УНИЧТОЖЬ ЗАРАЖЕННЫХ
 RADIO_0_1=РАЦИЯ: ПУТЬ ЧЕРЕЗ ДВЕРЬ.|БОЕЦ: ПРОВЕРЮ ДВЕРЬ.
 
 TEST_CRAWLER=6: ПОЛЗУН
+
+VIGNETTE=ВИНЬЕТКА
+CROSSHAIR=ПРИЦЕЛ
+OPTION_ON=ВКЛ
+OPTION_OFF=ВЫКЛ
+PAUSE_OPTIONS=5: НАСТРОЙКИ

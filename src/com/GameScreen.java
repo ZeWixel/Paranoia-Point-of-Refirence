@@ -192,8 +192,8 @@ public final class GameScreen extends Canvas implements Runnable {
 			g.setClip(oldClipX, oldClipY, oldClipW, oldClipH);
 		}
 
-        if (vignette != null) g.drawImage(vignette, 0, var4, Graphics.TOP | Graphics.LEFT);
-		g.drawImage(this.imgSight, var2.getWidth() / 2, var4 + var2.getHeight() / 2, 3);
+        if (main.isVignette() && vignette != null) g.drawImage(vignette, 0, var4, Graphics.TOP | Graphics.LEFT);
+		if (main.isCrosshair()) g.drawImage(this.imgSight, var2.getWidth() / 2, var4 + var2.getHeight() / 2, 3);
 		if(var3) {
 			this.drawMessage(g, this.main.getGameText$6783a6a7().getString("GAME_OVER"));
 		} else if(this.framesToEnd > 0) {
@@ -258,6 +258,7 @@ public final class GameScreen extends Canvas implements Runnable {
 			IniFile var11 = this.main.getGameText$6783a6a7();
 			this.font.drawString(g, var11.getString("PAUSE"), this.width / 2, this.height / 2 - 15, 3);
 			this.font.drawString(g, developerMode ? var11.getString("DEV_ON") : var11.getString("DEV_OFF"), this.width / 2, this.height / 2 + 10, 3);
+            this.font.drawString(g, var11.getString("PAUSE_OPTIONS"), this.width / 2, this.height / 2 + 30, 3);
 			this.font.drawString(g, var11.getString("MENU"), this.width - 4, this.height - 4, 40);
 			this.font.drawString(g, var11.getString("CONTINUE"), 4, this.height - 4, 36);
 		}
@@ -299,7 +300,11 @@ public final class GameScreen extends Canvas implements Runnable {
 				player.setGodMode(developerMode);
 				this.key = 0;
 				repaint();
-			} else if(this.key == this.keys.KEY7) {
+			} else if(this.key == Canvas.KEY_NUM5 || this.key == this.keys.FIRE) {
+                this.keys.clear();
+                this.key = 0;
+                this.main.setCurrent(new Setting(this.main, new Menu(this.main), this));
+            } else if(this.key == this.keys.KEY7) {
 				this.key = 0;
 				this.paused = false;
 				this.start();
@@ -484,6 +489,14 @@ public final class GameScreen extends Canvas implements Runnable {
         if (repaintThread == null) {
             repaintThread = new Thread(this);
             repaintThread.start();
+        }
+        if (!main.isSound() && musicPlayer != null) {
+            musicPlayer.destroy();
+            musicPlayer = null;
+        }
+        if (main.isSound() && musicPlayer == null) {
+            try { musicPlayer = new MusicPlayer("/music.mid"); musicPlayer.setLoopCount(-1); }
+            catch (Exception audioError) { musicPlayer = null; }
         }
         if (musicPlayer != null) musicPlayer.start();
         repaint();

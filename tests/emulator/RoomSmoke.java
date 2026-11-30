@@ -81,8 +81,8 @@ public final class RoomSmoke {
         Object locale = app.getClass().getMethod("getGameText$6783a6a7").invoke(app);
         String missionText = (String)locale.getClass().getMethod("getString", String.class).invoke(locale, "ELIMINATE_TARGET");
         check("УНИЧТОЖЬ ЗАРАЖЕННЫХ".equals(missionText), "Russian text was corrupted");
-        // 3D2 animation frames have different indices and UVs: each must render
-        // as its own complete mesh rather than as an invalid morph target.
+        // Frame selection uses complete meshes rather than mutating shared
+        // vertex buffers; the loop length comes from the actual model.
         Object sceneForAnimation = field(game, "scene");
         Object bot = ((Object[])field(sceneForAnimation, "bots"))[0];
         Object currentAnimation = field(bot, "anim");
@@ -96,7 +96,7 @@ public final class RoomSmoke {
         Object first = getMesh.invoke(animation);
         setFrame.invoke(animation, 1024);
         check(first != getMesh.invoke(animation), "Second complete frame not selected");
-        setFrame.invoke(animation, 2048);
+        setFrame.invoke(animation, 1024 * java.lang.reflect.Array.getLength(meshes));
         check(first == getMesh.invoke(animation), "Animation did not loop");
         setFrame.invoke(animation, Integer.MIN_VALUE);
         check(first == getMesh.invoke(animation), "Overflow frame failed");

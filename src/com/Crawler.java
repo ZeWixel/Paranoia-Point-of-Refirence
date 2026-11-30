@@ -1,6 +1,6 @@
 package com;
 
-/** Low, fast enemy with an original two-pose legless model. */
+/** Low, fast enemy with an original eight-pose legless model. */
 public final class Crawler extends Bot {
     private static MeshData[] meshes;
     private Morphing anim;
@@ -34,7 +34,7 @@ public final class Crawler extends Bot {
     }
 
     public final void render(Renderer renderer) {
-        if (state != 0) anim.setFrame(getFrame() * 260);
+        if (state != 0) anim.setFrame(getFrame() * (state == 2 ? 600 : 470));
         renderer.addMesh(anim.getMesh(), character.getPosition(), character.getRotation());
         renderBlood(renderer, 700);
     }

@@ -31,6 +31,8 @@ public final class Zombie extends Bot {
 
 	public final void set(Vector3D pos) {
 		super.set(pos);
+        state = -1;
+        enemy = null;
 		setHp(maxHp);
 		setCharacterSize(modelHeight);
 	}
@@ -47,9 +49,9 @@ public final class Zombie extends Bot {
 		//Matrix var6 = getCharacter().getTransform();
 		//var6 = g3d.computeFinalMatrix(var6);
 		if(state == 1) {
-			anim.setFrame(getFrame() * 140);
+			anim.setFrame(getFrame() * 360);
 		} else if(state == 2) {
-			anim.setFrame(getFrame() * 140 * 5);
+			anim.setFrame(getFrame() * 520);
 		}
 
 		//g3d.transformAndProjectVertices(animation.getMesh(), var6);

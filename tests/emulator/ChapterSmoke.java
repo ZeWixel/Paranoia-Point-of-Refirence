@@ -34,6 +34,15 @@ public final class ChapterSmoke {
         Object[] bots = (Object[])RoomSmoke.field(scene, "bots");
         RoomSmoke.check(bots.length == 2 && bots[0].getClass().getName().equals("com.Zombie") && bots[1].getClass().getName().equals("com.Crawler"), "Expected exactly one of each enemy");
         RoomSmoke.key(-7, 120);
+        for (int i = 0; i < bots.length; i++) {
+            Object anim = RoomSmoke.field(bots[i], "anim");
+            java.lang.reflect.Method setFrame = anim.getClass().getMethod("setFrame", Integer.TYPE);
+            java.lang.reflect.Method getMesh = anim.getClass().getMethod("getMesh");
+            setFrame.invoke(anim, 0); Object first = getMesh.invoke(anim);
+            setFrame.invoke(anim, 1024); Object second = getMesh.invoke(anim);
+            setFrame.invoke(anim, 8192); Object looped = getMesh.invoke(anim);
+            RoomSmoke.check(first != second && first == looped, "Enemy animation did not advance and loop");
+        }
         if (args.length >= 3 && "developer".equals(args[2])) RoomSmoke.key(48, 120);
         scene.getClass().getMethod("reset").invoke(scene);
         Object house = scene.getClass().getMethod("getHouse").invoke(scene);

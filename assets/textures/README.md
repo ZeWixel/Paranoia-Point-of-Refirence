@@ -13,3 +13,16 @@ used to generate the 64×64 atlas tiles in `res/test_room.bmp` and `res/lab_mate
 Poly Haven assets are dedicated to the public domain under CC0 1.0, as stated
 in the [mirror's licence](https://github.com/zuujis-cc0/polyhaven-textures-concrete/blob/main/LICENSE)
 and [asset listing](https://github.com/zuujis-cc0/polyhaven-textures-concrete).
+
+The first chamber's floor, ceiling and wall tiles are cropped from the
+user-provided `screenshots.png` (top-left image). They are low-resolution,
+perspective-distorted samples rather than original texture files. Rights to
+that reference image and the depicted game assets have not been established;
+verify permission before distributing them.
+
+The zombie and crawler atlases also use small crops from the characters in
+`screenshots.png`. The crawler's face and exposed skin are approximated using
+samples of the standing enemy because its own face is not clearly visible.
+The user considers noncommercial use of the collage to be fair use; that
+characterization has not been independently verified and may depend on the
+jurisdiction and actual use.

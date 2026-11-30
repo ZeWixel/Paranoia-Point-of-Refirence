@@ -25,6 +25,8 @@ public final class Main extends MIDlet {
    private boolean russian;
    private boolean sound = false; // true, ести звук включен
    private int displaySize = 100;
+   private boolean vignette = true;
+   private boolean crosshair = true;
    private int availableLevel = 1; // номер доступного уровня
 
    private static boolean isExist(String file) {
@@ -66,6 +68,9 @@ public final class Main extends MIDlet {
                var4.displaySize = var6.readInt();
                var4.availableLevel = var6.readInt();
                var4.availableLevel = Math.max(1, Math.min(var4.availableLevel, lastLevel));
+               // Older records contain only the original nine bytes.
+               if (var6.available() >= 1) var4.vignette = var6.readBoolean();
+               if (var6.available() >= 1) var4.crosshair = var6.readBoolean();
             }
          } catch (Exception var3) {
             var3.printStackTrace();
@@ -124,6 +129,11 @@ public final class Main extends MIDlet {
       return this.displaySize;
    }
 
+   public final boolean isVignette() { return vignette; }
+   public final void setVignette(boolean value) { vignette = value; }
+   public final boolean isCrosshair() { return crosshair; }
+   public final void setCrosshair(boolean value) { crosshair = value; }
+
    public final int getAvailableLevelCount() {
       return Math.min(this.availableLevel, this.lastLevel);
    }
@@ -148,6 +158,8 @@ public final class Main extends MIDlet {
          data.writeBoolean(this.sound);
          data.writeInt(this.displaySize);
          data.writeInt(this.availableLevel);
+         data.writeBoolean(this.vignette);
+         data.writeBoolean(this.crosshair);
          data.close();
          byte[] record = bytes.toByteArray();
          store = RecordStore.openRecordStore("POR_PROGRESS", true);

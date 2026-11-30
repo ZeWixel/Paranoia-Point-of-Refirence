@@ -70,3 +70,16 @@ lid=[f for f in drum_faces if all(v[1]==1400 for v in f)]
 assert len(sides)==6 and len(lid)==3
 assert len({(v[0],v[2]) for f in sides for v in f})==6
 print('Six-sided drum and closed lid verified')
+
+# The reference-derived entry materials are distinct atlas tiles: floor,
+# ceiling and walls must not silently revert to the laboratory checkerboard.
+def material_at(face):
+    u, v = uvs[face * 4]
+    return (u // 64) + 4 * (v // 64)
+assert material_at(0) == 10  # first floor quad
+# Find the large chamber's ceiling and wall tiles by their positions.
+assert any(all(v[1] == 3600 and -8000 <= v[2] <= 8000 for v in verts[i*4:i*4+4])
+           and material_at(i) == 11 for i in range(n//4))
+assert any(all(v[0] == -5000 for v in verts[i*4:i*4+4])
+           and material_at(i) == 12 for i in range(n//4))
+print('Reference-derived entry floor, ceiling and wall materials assigned')

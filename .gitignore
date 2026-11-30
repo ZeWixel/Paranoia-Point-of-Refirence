@@ -3,3 +3,5 @@
 private/
 /ModelConverter/dist/
 /ModelConverter/build/
+
+__pycache__/
