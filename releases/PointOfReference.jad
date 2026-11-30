@@ -1,0 +1,8 @@
+MIDlet-Name: Paranoia Point of Reference
+MIDlet-Version: 0.1.0
+MIDlet-Vendor: Community
+MIDlet-1: Point of Reference, /icon.png, home.Main
+MIDlet-Jar-URL: PointOfReference.jar
+MIDlet-Jar-Size: 882552
+MicroEdition-Configuration: CLDC-1.1
+MicroEdition-Profile: MIDP-2.0
