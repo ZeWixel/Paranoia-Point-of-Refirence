@@ -47,13 +47,18 @@ for i in range(n//4):
             assert min(v[1] for v in (a,b,c,d)) >= 2800 or max(v[2] for v in (a,b,c,d)) <= -18000 or min(v[2] for v in (a,b,c,d)) >= -16000
             expected = (1 if norm[0] > 0 else -1, 0, 0)
     elif a[2] == b[2] == c[2] == d[2]:
-        expected = (0,0, -1 if a[2] in (6500,8000,-12000,-26000,-4500,-14000,-15000,-18500,-25300,-30000,-31000) else 1)
+        expected = (0,0, -1 if a[2] in (6500,7000,8000,-12000,-26000,-4500,-14000,-15000,-18500,-25300,-30000,-31000) else 1)
         # Neither of the two door openings may be sealed at player height.
         if a[2] in (-8000,-12000,-20000,-26000):
             gap = 1100 if a[2] in (-8000,-12000) else 1400
             assert min(v[1] for v in (a,b,c,d)) >= 2800 or max(v[0] for v in (a,b,c,d)) <= -gap or min(v[0] for v in (a,b,c,d)) >= gap
     else: raise AssertionError(('non-planar face', i))
     assert sum(norm[j]*expected[j] for j in range(3)) > 0, ('winding', i, a, norm, expected)
+    panel = all(v[2] in (7000,-32500) for v in points)
+    if panel:
+        assert {u for u,v in uvs[i*4:i*4+4]} == {65,127}
+        assert {v for u,v in uvs[i*4:i*4+4]} == {193,255}
+        continue
     if lid: continue  # lid fan is not a parallelogram
     uv = uvs[i*4:i*4+4]
     assert abs(sum(abs(d[j]-a[j]) for j in range(3))*62-abs(uv[3][0]-uv[0][0])*2000) < 2000
@@ -65,7 +70,7 @@ assert atlas[:2] == b'BM'
 assert struct.unpack_from('<iiHHI', atlas, 18) == (256, 256, 1, 8, 0)
 level = dict(line.split('=', 1) for line in Path('res/level1.txt').read_text().splitlines() if '=' in line)
 assert level['FIXED_ENEMIES'] == 'ZOMBIE,0,0,-3200;CRAWLER,0,0,-28700;'
-assert level['REQUIRED_FRAGS'] == '2' and level['DOOR_TEXTURE'] == '/test_room.bmp'
+assert level['REQUIRED_FRAGS'] == '2' and level['DOOR_TEXTURE'] == '/industrial_door.bmp'
 print('Lab atlas and two fixed encounter definitions verified')
 
 # Exact drum footprint, six outward sides and a sealed upward lid.
@@ -96,9 +101,43 @@ print('Reference-derived entry floor, ceiling and wall materials assigned')
 # are compared after quantization, not just the source photographs.
 offset=struct.unpack_from('<I',atlas,10)[0]
 def pixel(x,y): return atlas[offset+(255-y)*256+x]
-for tile in (0,1,2,3,4,5,9,10,11,12):
+for tile in (0,1,2,4,5,9,10,11,12):
     x=(tile%4)*64; y=(tile//4)*64
     for i in range(1,64):
         assert pixel(x+1,y+i)==pixel(x+63,y+i), (tile,'horizontal',i)
         assert pixel(x+i,y+1)==pixel(x+i,y+63), (tile,'vertical',i)
 print('Repeating architectural atlas tiles have matching inset edges')
+
+# The 4x4 checker is deliberately sharp and larger (500 world units per cell,
+# rather than eight tiny squares per tile). Alternating samples stay distinct.
+palette=atlas[54:54+1024]
+def luminance(index):
+    b,g,r,_=palette[index*4:index*4+4]
+    return (r*30+g*59+b*11)//100
+samples=[8,24,40,55]
+white=[]; black=[]
+for row, y in enumerate(samples):
+    for col, x in enumerate(samples):
+        value=luminance(pixel(192+x,y))
+        (black if (row+col)%2 else white).append(value)
+assert min(white)>max(black), (white,black)
+assert sum(white) > sum(black)*1.5, (white,black)
+print('Large crisp 4x4 checker pattern verified')
+
+# Recesses really have panels behind openings, rather than only a painted wall.
+for z, facing in [(7000,-1),(-32500,1)]:
+    faces=[verts[i:i+4] for i in range(0,n,4)
+           if all(v[2]==z for v in verts[i:i+4])]
+    assert len(faces)==1 and min(v[0] for v in faces[0])==-1100 and max(v[0] for v in faces[0])==1100
+    a,b,c=faces[0][:3]
+    assert ((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))*facing>0
+# At the front of each recess the wall is split around the opening.
+for z in (6500,-32000):
+    for i in range(0,n,4):
+        face=verts[i:i+4]
+        if all(v[2]==z for v in face):
+            assert min(v[1] for v in face) >= 2800 or max(v[0] for v in face) <= -1100 or min(v[0] for v in face) >= 1100
+assert level['FINISH']=='0,0,-31800;'
+door = Path('res/industrial_door.bmp').read_bytes()
+assert door[:2]==b'BM' and struct.unpack_from('<iiHHI',door,18)==(128,128,1,8,0)
+print('Entrance and exit bulkheads and indexed steel door verified')

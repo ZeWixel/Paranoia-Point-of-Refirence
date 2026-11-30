@@ -95,6 +95,19 @@ public final class ChapterSmoke {
         house.getClass().getMethod("rayCast", Integer.TYPE, ray.getClass()).invoke(house, 0, ray);
         Object hit = ray.getClass().getMethod("getCollisionPoint").invoke(ray);
         RoomSmoke.check(((Boolean)ray.getClass().getMethod("isCollision").invoke(ray)).booleanValue() && hit.getClass().getField("x").getInt(hit) >= 8900, "Side room doorway blocked: hit=" + ray.getClass().getMethod("isCollision").invoke(ray) + " x=" + hit.getClass().getField("x").getInt(hit));
+        // The spawn and exit must lead to real recessed bulkheads, not
+        // unmarked wall or an invisible completion point in empty space.
+        int[] starts = {5000, -30000};
+        int[] directions = {3500, -3000};
+        int[] expectedDoors = {7000, -32500};
+        for (int i=0; i<2; i++) {
+            ray.getClass().getMethod("reset").invoke(ray);
+            rayStart.getClass().getMethod("set", Integer.TYPE, Integer.TYPE, Integer.TYPE).invoke(rayStart, 0, 1500, starts[i]);
+            rayDir.getClass().getMethod("set", Integer.TYPE, Integer.TYPE, Integer.TYPE).invoke(rayDir, 0, 0, directions[i]);
+            house.getClass().getMethod("rayCast", Integer.TYPE, ray.getClass()).invoke(house, 0, ray);
+            RoomSmoke.check(((Boolean)ray.getClass().getMethod("isCollision").invoke(ray)).booleanValue() &&
+                Math.abs(hit.getClass().getField("z").getInt(hit) - expectedDoors[i]) <= 3, "Missing recessed entry/exit door " + i + " collision=" + ray.getClass().getMethod("isCollision").invoke(ray) + " z=" + hit.getClass().getField("z").getInt(hit));
+        }
         java.util.Vector objects = (java.util.Vector)house.getClass().getMethod("getObjects").invoke(house);
         RoomSmoke.check(objects.contains(bots[0]) && objects.contains(bots[1]), "Reset did not restore fixed enemies");
         RoomSmoke.key(-6, 120);
@@ -107,6 +120,7 @@ public final class ChapterSmoke {
         RoomSmoke.key(50, 6500); // walk to door, without teleporting
         int z = ((Integer)player.getClass().getMethod("getPosZ").invoke(player)).intValue();
         RoomSmoke.check(z >= -7200 && z < -5000, "Did not reach closed door: " + z);
+        saveFrame(args[1], "closed-door.png");
         RoomSmoke.key(42, 120); Thread.sleep(2200);
         RoomSmoke.key(50, 9000); // cross the first passage into the corridor
         int pos = ((Integer)player.getClass().getMethod("getPosZ").invoke(player)).intValue();

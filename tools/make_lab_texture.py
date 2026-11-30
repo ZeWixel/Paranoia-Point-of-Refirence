@@ -15,12 +15,20 @@ stone = tinted(wall, (72, 76, 75), .30, .75)
 metal = tinted(wall, (67, 65, 56), .40, .70)
 paint = tinted(wall, (42, 63, 77), .55, .75)
 ceiling = tinted(floor, (48, 52, 54), .35, .70)
-checker = tinted(floor, (110, 112, 106), .30, .85)
-# Each square retains the underlying photographic surface instead of using flat fills.
+# Four large alternating squares across the 62-pixel sampled interior. The
+# checker pattern wraps naturally; it must not be blurred across its edges.
+checker_base = seamless(tinted(floor, (110,112,106), .30, .85))
+checker=Image.new('RGB',(64,64))
 for y in range(64):
     for x in range(64):
-        if (x//8 + y//8) % 2:
-            r,g,b = checker.getpixel((x,y)); checker.putpixel((x,y),(r*55//100,g*55//100,b*55//100))
+        xx=(x-1)%62; yy=(y-1)%62
+        col=checker_base.getpixel((xx+1,yy+1))
+        dark=((xx*4//62)+(yy*4//62))%2
+        # Narrow mortar lines at actual tile boundaries, not a blurry blend.
+        grout=(xx*4%62 < 4 or yy*4%62 < 4)
+        factor=.48 if dark else .92
+        if grout: factor*=.65
+        checker.putpixel((x,y),tuple(round(v*factor) for v in col))
 # Painted steel seams, piping and ceiling panel joins.
 d = ImageDraw.Draw(metal)
 for y in (1,31,62): d.line((0,y,63,y),fill=(36,38,36),width=2)
@@ -58,12 +66,14 @@ def reference_tile(box):
 entry_floor = reference_tile((5, 164, 78, 193))
 entry_ceiling = reference_tile((30, 18, 100, 57))
 entry_wall = reference_tile((4, 78, 43, 143))
+# Door panel shares the reference-based texture with the movable door.
+door=Image.open(root/'res/industrial_door.bmp').convert('RGB').resize((64,64),Image.Resampling.LANCZOS)
 # Use 4x4 atlas so new materials do not affect the separate door atlas.
 atlas=Image.new('RGB',(256,256),(30,30,30))
-for index,image in enumerate([plaster,stone,metal,checker,paint,ceiling,lamp,cabinet,barrel,pipe,entry_floor,entry_ceiling,entry_wall]):
+for index,image in enumerate([plaster,stone,metal,checker,paint,ceiling,lamp,cabinet,barrel,pipe,entry_floor,entry_ceiling,entry_wall,door]):
     # Architectural surfaces repeat; individual lamp, cabinet and drum images
     # intentionally retain their designed edges and are not tiling materials.
-    if index in (0,1,2,3,4,5,9,10,11,12): image=seamless(image)
+    if index in (0,1,2,4,5,9,10,11,12): image=seamless(image)
     atlas.paste(image,((index%4)*64,(index//4)*64))
 atlas.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(root/'res/lab_materials.bmp','BMP')
 print('Generated photographic lab material atlas')

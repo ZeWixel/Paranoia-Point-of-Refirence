@@ -29,5 +29,15 @@ jurisdiction and actual use.
 
 Repeating laboratory wall, floor, ceiling, metal and pipe tiles are processed
 by `tools/seamless.py`: opposite inset UV borders are blended and match after
-8-bit quantization. Standalone prop graphics such as lamps, doors and cabinets
+8-bit quantization. The checkerboard floor is built separately with four sharp
+squares across each 62-pixel tile; its pattern naturally repeats without
+blurring the grout or light/dark squares. Standalone prop graphics such as lamps, doors and cabinets
 are not intended as repeating surfaces and are not forced to be seamless.
+
+The door surface blends the screenshot crop with a 256×256 reduction of
+[Green Metal Rust](https://polyhaven.com/a/green_metal_rust), Poly Haven CC0;
+[original diffuse image mirror](https://github.com/zuujis-cc0/polyhaven-textures-metal/blob/main/green_metal_rust/1k/green_metal_rust_diff_1k.jpg),
+[mirror CC0 licence](https://github.com/zuujis-cc0/polyhaven-textures-metal/blob/main/LICENSE).
+The frame, centre seam, hardware and kick plates are drawn by
+`tools/make_door_texture.py`. The screenshot is a low-resolution reference;
+the result is an approximation rather than a recovered original texture.

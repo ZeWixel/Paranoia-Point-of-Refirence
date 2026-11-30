@@ -112,7 +112,18 @@ def geometry(mission=False):
     quad([(1100,0,-12000),(1100,2800,-12000),(1100,2800,-8000),(1100,0,-8000)], 12 if mission else 0, True)
     if not mission:
         quad([(-1100,0,-12000),(-1100,2800,-12000),(1100,2800,-12000),(1100,0,-12000)], 12 if mission else 0, True)
-    quad([(5000,0,rear),(5000,3600,rear),(-5000,3600,rear),(-5000,0,rear)], 12 if mission else 0, True)
+    if mission:
+        # Recessed entrance behind the spawn: the closed door represents where
+        # the squad entered, rather than placing the player beside a blank wall.
+        quad([(5000,0,rear),(5000,3600,rear),(1100,3600,rear),(1100,0,rear)],12,True)
+        quad([(-1100,0,rear),(-1100,3600,rear),(-5000,3600,rear),(-5000,0,rear)],12,True)
+        quad([(1100,2800,rear),(1100,3600,rear),(-1100,3600,rear),(-1100,2800,rear)],12,True)
+        quad([(-1100,0,rear),(-1100,0,7000),(1100,0,7000),(1100,0,rear)],10)
+        quad([(-1100,2800,7000),(-1100,2800,rear),(1100,2800,rear),(1100,2800,7000)],11)
+        quad([(-1100,0,7000),(-1100,2800,7000),(-1100,2800,rear),(-1100,0,rear)],12,True)
+        quad([(1100,0,rear),(1100,2800,rear),(1100,2800,7000),(1100,0,7000)],12,True)
+    else:
+        quad([(5000,0,rear),(5000,3600,rear),(-5000,3600,rear),(-5000,0,rear)],0,True)
     # Six-sided upright drum: radius 500, solid sides and a closed top.
     # The ring is counterclockwise viewed from above. Side faces point out.
     cx, cz, y = 2800, -4000, 1400
@@ -174,13 +185,31 @@ def geometry(mission=False):
         quad([(-4000,3600,-26000),(-4000,3600,-32000),(4000,3600,-32000),(4000,3600,-26000)],5)
         quad([(-4000,0,-26000),(-4000,3600,-26000),(-4000,3600,-32000),(-4000,0,-32000)],0,True)
         quad([(4000,0,-32000),(4000,3600,-32000),(4000,3600,-26000),(4000,0,-26000)],0,True)
-        quad([(-4000,0,-32000),(-4000,3600,-32000),(4000,3600,-32000),(4000,0,-32000)],1,True)
+        # A framed, recessed exit bulkhead terminates the route. The level
+        # transition point sits in front of it; the visible panel stays shut.
+        quad([(-4000,0,-32000),(-4000,3600,-32000),(-1100,3600,-32000),(-1100,0,-32000)],1,True)
+        quad([(1100,0,-32000),(1100,3600,-32000),(4000,3600,-32000),(4000,0,-32000)],1,True)
+        quad([(-1100,2800,-32000),(-1100,3600,-32000),(1100,3600,-32000),(1100,2800,-32000)],1,True)
+        quad([(-1100,0,-32500),(-1100,0,-32000),(1100,0,-32000),(1100,0,-32500)],3)
+        quad([(-1100,2800,-32000),(-1100,2800,-32500),(1100,2800,-32500),(1100,2800,-32000)],5)
+        quad([(-1100,0,-32000),(-1100,2800,-32000),(-1100,2800,-32500),(-1100,0,-32500)],1,True)
+        quad([(1100,0,-32500),(1100,2800,-32500),(1100,2800,-32000),(1100,0,-32000)],1,True)
         quad([(4000,0,-26000),(4000,3600,-26000),(1400,3600,-26000),(1400,0,-26000)],0,True)
         quad([(-1400,0,-26000),(-1400,3600,-26000),(-4000,3600,-26000),(-4000,0,-26000)],0,True)
         quad([(1400,2800,-26000),(1400,3600,-26000),(-1400,3600,-26000),(-1400,2800,-26000)],0,True)
         quad([(4000,0,-12000),(4000,3600,-12000),(1100,3600,-12000),(1100,0,-12000)], 0, True)
         quad([(-1100,0,-12000),(-1100,3600,-12000),(-4000,3600,-12000),(-4000,0,-12000)], 0, True)
         quad([(1100,2800,-12000),(1100,3600,-12000),(-1100,3600,-12000),(-1100,2800,-12000)], 0, True)
+        # A single UV-mapped panel per doorway: never repeat door hardware.
+        def doorway_panel(points):
+            start=len(verts)
+            verts.extend(points)
+            # Atlas tile 13: one complete door image, inset from neighbouring tiles.
+            uvs.extend([(65 if x < 0 else 127, 255 if y == 0 else 193) for x,y,z in points])
+            tris.extend([(start,start+1,start+2),(start,start+2,start+3)])
+            colors.extend([(205,205,196)]*4)
+        doorway_panel([(1100,0,7000),(-1100,0,7000),(-1100,2800,7000),(1100,2800,7000)])
+        doorway_panel([(1100,0,-32500),(1100,2800,-32500),(-1100,2800,-32500),(-1100,0,-32500)])
         # Low equipment crate against the right-hand wall.
         x0,x1,z0,z1,y = 2500,3500,-14000,-12500,1000
         quad([(x0,0,z1),(x0,y,z1),(x1,y,z1),(x1,0,z1)], 2, True)
@@ -244,8 +273,12 @@ def geometry(mission=False):
     write_mesh('lab_entry.3d2' if mission else 'test_room.3d2')
     if mission: return
     verts[:], uvs[:], tris[:] = [], [], []
-    # Separate moving panel, originally located just inside the room.
-    quad([(-1100,0,-7970),(-1100,2800,-7970),(1100,2800,-7970),(1100,0,-7970)], 1, True)
+    # The sliding panel is a single, double-sided door, not four repeating
+    # pieces. It maps the full 128x128 door texture once on each side.
+    verts.extend([(1100,0,-7970),(1100,2800,-7970),(-1100,2800,-7970),(-1100,0,-7970),
+                  (-1100,0,-7970),(-1100,2800,-7970),(1100,2800,-7970),(1100,0,-7970)])
+    uvs.extend([(254,254),(254,2),(2,2),(2,254),(254,254),(254,2),(2,2),(2,254)])
+    tris.extend([(0,1,2),(0,2,3),(4,5,6),(4,6,7)])
     write_mesh('test_door.3d2')
 
 if __name__ == '__main__':

@@ -76,13 +76,11 @@ assert (q, tri, groups, gq, gt) == (0, count//2, 1, 0, count//2)
 for i in range(count//4):
     a, b, c, d = dverts[i*4:i*4+4]
     normal_z = (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0])
-    assert normal_z > 0 and a[2] == b[2] == c[2] == d[2] == -7970
+    assert (normal_z > 0 if i == 0 else normal_z < 0) and a[2] == b[2] == c[2] == d[2] == -7970
     uv = duvs[i*4:i*4+4]
-    uw = sum(abs(d[j]-a[j]) for j in range(3))
-    vw = sum(abs(b[j]-a[j]) for j in range(3))
-    assert abs(uw*124-abs(uv[3][0]-uv[0][0])*2000) < 2000
-    assert abs(vw*124-abs(uv[1][1]-uv[0][1])*2000) < 2000
-print('Sliding door winding and square texel density verified')
+    assert {u for u,v in uv} == {2,254} and {v for u,v in uv} == {2,254}
+assert count == 8  # one complete textured panel, visible from both sides
+print('Sliding door two-sided winding and single-image UVs verified')
 
 # Exact drum footprint, six outward sides and a sealed upward lid.
 drum_faces=[]
