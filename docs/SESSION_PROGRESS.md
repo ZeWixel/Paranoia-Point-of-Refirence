@@ -108,3 +108,27 @@ python3 tools/make_crawler_texture.py
 Шахматная плитка теперь имеет четыре чётких клетки на 62-пиксельный материал (500 единиц мира на клетку вместо 250); она не проходит размытие швов функцией `seamless`. Средняя дверь использует двухстороннюю геометрию с единым UV на всю панель и отдельную текстуру 128×128: поверхность сочетает кадр коллажа с CC0-фотографией зелёного металла, фурнитура дорисована. Для воспроизведения ресурсов последовательно запустить `make_test_room.py`, `make_door_texture.py`, `make_lab_texture.py` с Pillow.
 
 Позади старта — закрытая входная дверь в нише; в финальной комнате — выходная дверь в отдельной нише. Она статична: после двух побед и открытия средней двери уровень заканчивается автоматически при подходе к выходу; это не вторая открывающаяся дверь. Реальная карта за обеими дверями не создана. Проверены геометрия и попадания лучей в обе ниши, полный путь и получение следующего уровня в headless FreeJ2ME-Plus, а также отдельная проверка кладовой с телепортацией. На реальных телефонах не проверялось.
+
+### Lab expansion and reconstructed metro
+
+The first chapter now has two large, interconnected side wings and six fixed
+encounters. The original two main-route enemies remain the required kills;
+the four wing enemies are optional, so visiting the wings is not required to
+finish. The world spans 57,000 by 39,500 units, though this bounding box is
+not entirely walkable floor. It stays within signed-short 3D2 coordinates.
+
+Chapter two is a newly generated one-mesh station, train facade, connecting
+tunnel, physical jagged breach and dark chamber with a baked white door.
+It has four fixed enemies, pickups, radio dialogue and a reference preview.
+The artwork and level are interpretations of the collage, not authentic
+extracted Paranoia assets; see `assets/textures/README.md` for provenance.
+The door does not cast dynamic light. `tests/check_metro_level.py` validates
+the format and geometry, and `MetroSmoke` tests loading, rendering, floor and
+breach collision with a teleported setup. Physical handset memory/FPS and a
+full unaided playthrough of chapter two have not been measured.
+
+Resource replacement is **not complete**: levels 3–6, the large zombie,
+weapon/HUD sprites, music and other inherited assets still include material
+from the original codebase or of uncertain provenance. They have not been
+represented as authentic Paranoia assets; later chapters still need original
+replacement artwork, models, sound and level design.

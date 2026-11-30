@@ -41,3 +41,11 @@ The door surface blends the screenshot crop with a 256×256 reduction of
 The frame, centre seam, hardware and kick plates are drawn by
 `tools/make_door_texture.py`. The screenshot is a low-resolution reference;
 the result is an approximation rather than a recovered original texture.
+
+`tools/make_metro_level.py` creates the metro atlas from new procedural
+train/door/light details, the CC0 concrete and metal photographs above, the
+lab checker tile, and small brick/rubble crops from `screenshots.png`.
+`preview2.png` is also a crop of that reference. The pale door is a baked
+texture in a black chamber, not real bloom or dynamic illumination. This is a
+visual reconstruction, not an extracted Paranoia map or texture set; rights
+in the screenshot reference should be verified before redistribution.

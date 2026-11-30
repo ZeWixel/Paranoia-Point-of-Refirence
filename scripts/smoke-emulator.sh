@@ -6,7 +6,7 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 mkdir -p build/emulator-test build/emulator-data
-"$JAVA_HOME/bin/javac" -encoding UTF-8 -cp "$FREEJ2ME_CLASSES" -d build/emulator-test tests/emulator/Smoke.java tests/emulator/RoomSmoke.java tests/emulator/CrawlerSmoke.java tests/emulator/ChapterSmoke.java tests/emulator/SideRoomSmoke.java
+"$JAVA_HOME/bin/javac" -encoding UTF-8 -cp "$FREEJ2ME_CLASSES" -d build/emulator-test tests/emulator/Smoke.java tests/emulator/RoomSmoke.java tests/emulator/CrawlerSmoke.java tests/emulator/ChapterSmoke.java tests/emulator/SideRoomSmoke.java tests/emulator/MetroSmoke.java
 cd "$ROOT/build/emulator-data"
 "$JAVA_HOME/bin/java" -Djava.awt.headless=true -Dfile.encoding=ISO_8859_1 -cp "$ROOT/build/emulator-test:$FREEJ2ME_CLASSES:$FREEJ2ME_RESOURCES" Smoke "$ROOT/dist/PointOfReference.jar" "$ROOT/build/emulator-data/"
 "$JAVA_HOME/bin/java" -Djava.awt.headless=true -Dfile.encoding=ISO_8859_1 -cp "$ROOT/build/emulator-test:$FREEJ2ME_CLASSES:$FREEJ2ME_RESOURCES" RoomSmoke "$ROOT/dist/PointOfReference.jar" "$ROOT/build/emulator-data/"
@@ -18,3 +18,4 @@ trap 'rm -rf "$CHAPTER_DATA"' EXIT
 "$JAVA_HOME/bin/java" -Djava.awt.headless=true -Dfile.encoding=ISO_8859_1 -cp "$ROOT/build/emulator-test:$FREEJ2ME_CLASSES:$FREEJ2ME_RESOURCES" ChapterSmoke "$ROOT/dist/PointOfReference.jar" "$CHAPTER_DATA/"
 
 "$JAVA_HOME/bin/java" -Djava.awt.headless=true -Dfile.encoding=ISO_8859_1 -cp "$ROOT/build/emulator-test:$FREEJ2ME_CLASSES:$FREEJ2ME_RESOURCES" SideRoomSmoke "$ROOT/dist/PointOfReference.jar" "$ROOT/build/emulator-data/"
+"$JAVA_HOME/bin/java" -Djava.awt.headless=true -Dfile.encoding=ISO_8859_1 -cp "$ROOT/build/emulator-test:$FREEJ2ME_CLASSES:$FREEJ2ME_RESOURCES" MetroSmoke "$ROOT/dist/PointOfReference.jar" "$ROOT/build/emulator-data/"

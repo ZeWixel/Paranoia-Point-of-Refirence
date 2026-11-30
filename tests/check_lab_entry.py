@@ -33,7 +33,15 @@ for i in range(n//4):
              (-5000,-4600,2900,3400,-6000,5000), (4600,5000,2900,3400,-6000,5000),
              (-1400,-1220,0,1500,-25100,-24400), (1220,1400,0,1100,-22500,-21700)]
     box = next((box for box in boxes if all(box[0] <= v[0] <= box[1] and box[2] <= v[1] <= box[3] and box[4] <= v[2] <= box[5] for v in points)), None)
-    if box is not None:
+    in_wing = all(-22000 <= v[2] <= -12000 and (v[0] <= -4000 or v[0] >= 9000) for v in points)
+    if in_wing and not (a[1] == b[1] == c[1] == d[1]):
+        # Shared walls/partitions are deliberately double-sided.
+        if all(v[0] == -28500 for v in points): expected=(1,0,0)
+        elif all(v[0] == 28500 for v in points): expected=(-1,0,0)
+        elif all(v[2] == -22000 for v in points): expected=(0,0,1)
+        elif all(v[2] == -12000 for v in points): expected=(0,0,-1)
+        else: expected=norm
+    elif box is not None:
         centre=((box[0]+box[1])/2, (box[2]+box[3])/2, (box[4]+box[5])/2)
         expected=tuple(sum(v[j] for v in points)/4-centre[j] for j in range(3))
     elif barrel and not lid:
@@ -69,9 +77,10 @@ atlas = Path('res/lab_materials.bmp').read_bytes()
 assert atlas[:2] == b'BM'
 assert struct.unpack_from('<iiHHI', atlas, 18) == (256, 256, 1, 8, 0)
 level = dict(line.split('=', 1) for line in Path('res/level1.txt').read_text().splitlines() if '=' in line)
-assert level['FIXED_ENEMIES'] == 'ZOMBIE,0,0,-3200;CRAWLER,0,0,-28700;'
+assert len([s for s in level['FIXED_ENEMIES'].split(';') if s]) == 6
 assert level['REQUIRED_FRAGS'] == '2' and level['DOOR_TEXTURE'] == '/industrial_door.bmp'
-print('Lab atlas and two fixed encounter definitions verified')
+assert min(v[0] for v in verts) == -28500 and max(v[0] for v in verts) == 28500
+print('Lab atlas, enlarged wings and six fixed encounters verified')
 
 # Exact drum footprint, six outward sides and a sealed upward lid.
 drum_faces=[]

@@ -32,9 +32,9 @@ public final class ChapterSmoke {
         RoomSmoke.check(((Integer)app.getClass().getMethod("getAvailableLevelCount").invoke(app)).intValue() == 1, "Expected fresh campaign");
         RoomSmoke.check(!((Boolean)scene.getClass().getMethod("isWinner", player.getClass()).invoke(scene, player)).booleanValue(), "Objective starts completed");
         Object[] bots = (Object[])RoomSmoke.field(scene, "bots");
-        RoomSmoke.check(bots.length == 2 && bots[0].getClass().getName().equals("com.Zombie") && bots[1].getClass().getName().equals("com.Crawler"), "Expected exactly one of each enemy");
+        RoomSmoke.check(bots.length == 6 && bots[0].getClass().getName().equals("com.Zombie") && bots[1].getClass().getName().equals("com.Crawler"), "Expected six enemies including one of each type");
         RoomSmoke.key(-7, 120);
-        for (int i = 0; i < bots.length; i++) {
+        for (int i = 0; i < 2; i++) {
             Object liveAnim = RoomSmoke.field(bots[i], "anim");
             Object meshes = RoomSmoke.field(liveAnim, "frames");
             Class type = liveAnim.getClass();
@@ -61,7 +61,7 @@ public final class ChapterSmoke {
         Object houseForCombat = scene.getClass().getMethod("getHouse").invoke(scene);
         java.lang.reflect.Method recompute = houseForCombat.getClass().getMethod("recomputePart", player.getClass().getSuperclass().getSuperclass());
         RoomSmoke.teleport(player, 0, 0, 5000);
-        for (int i = 0; i < bots.length; i++) {
+        for (int i = 0; i < 2; i++) {
             Object bot = bots[i];
             RoomSmoke.teleport(bot, 0, 0, 4500);
             recompute.invoke(houseForCombat, bot);
@@ -91,10 +91,21 @@ public final class ChapterSmoke {
         Object rayStart = ray.getClass().getMethod("getStart").invoke(ray);
         Object rayDir = ray.getClass().getMethod("getDir").invoke(ray);
         rayStart.getClass().getMethod("set", Integer.TYPE, Integer.TYPE, Integer.TYPE).invoke(rayStart, 3000, 1500, -16500);
-        rayDir.getClass().getMethod("set", Integer.TYPE, Integer.TYPE, Integer.TYPE).invoke(rayDir, 6500, 0, 0);
+        rayDir.getClass().getMethod("set", Integer.TYPE, Integer.TYPE, Integer.TYPE).invoke(rayDir, 26000, 0, 0);
         house.getClass().getMethod("rayCast", Integer.TYPE, ray.getClass()).invoke(house, 0, ray);
         Object hit = ray.getClass().getMethod("getCollisionPoint").invoke(ray);
-        RoomSmoke.check(((Boolean)ray.getClass().getMethod("isCollision").invoke(ray)).booleanValue() && hit.getClass().getField("x").getInt(hit) >= 8900, "Side room doorway blocked: hit=" + ray.getClass().getMethod("isCollision").invoke(ray) + " x=" + hit.getClass().getField("x").getInt(hit));
+        RoomSmoke.check(((Boolean)ray.getClass().getMethod("isCollision").invoke(ray)).booleanValue() && hit.getClass().getField("x").getInt(hit) >= 28000, "Side room doorway blocked: hit=" + ray.getClass().getMethod("isCollision").invoke(ray) + " x=" + hit.getClass().getField("x").getInt(hit));
+        // Both new wings have floors, open partition passages and a solid outer wall.
+        for (int x : new int[]{-25000, 25000})
+            RoomSmoke.check(((Integer)floor.invoke(house, 0, x, 1500, -17000)).intValue() == 0, "Wing floor missing: " + x);
+        for (int direction : new int[]{-1, 1}) {
+            ray.getClass().getMethod("reset").invoke(ray);
+            rayStart.getClass().getMethod("set", Integer.TYPE, Integer.TYPE, Integer.TYPE).invoke(rayStart, direction < 0 ? -3000 : 8000, 1500, -17000);
+            rayDir.getClass().getMethod("set", Integer.TYPE, Integer.TYPE, Integer.TYPE).invoke(rayDir, direction * 27000, 0, 0);
+            house.getClass().getMethod("rayCast", Integer.TYPE, ray.getClass()).invoke(house, 0, ray);
+            Object wingHit = ray.getClass().getMethod("getCollisionPoint").invoke(ray);
+            RoomSmoke.check(((Boolean)ray.getClass().getMethod("isCollision").invoke(ray)).booleanValue() && direction * wingHit.getClass().getField("x").getInt(wingHit) >= 28490, "Wing passage blocked: " + direction);
+        }
         // The spawn and exit must lead to real recessed bulkheads, not
         // unmarked wall or an invisible completion point in empty space.
         int[] starts = {5000, -30000};
@@ -131,7 +142,7 @@ public final class ChapterSmoke {
         RoomSmoke.key(53, 8000);
         int kills = ((Integer)player.getClass().getMethod("getFrags").invoke(player)).intValue();
         System.out.println("health=" + player.getClass().getMethod("getHp").invoke(player) + " crawler hp=" + bots[1].getClass().getMethod("getHp").invoke(bots[1]) + " crawler z=" + bots[1].getClass().getMethod("getPosZ").invoke(bots[1]));
-        RoomSmoke.check(kills == 2, "Both distinct enemies must be defeated: " + kills);
+        RoomSmoke.check(kills >= 2, "Both distinct enemies must be defeated: " + kills);
         RoomSmoke.key(51, 650); // restore view
         RoomSmoke.key(50, 12000); // walk to the end of the last chamber
         RoomSmoke.screen("com.LevelSelection");

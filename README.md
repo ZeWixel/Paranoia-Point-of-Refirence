@@ -89,3 +89,10 @@ FREEJ2ME_RESOURCES=/path/to/freej2me/resources ./scripts/smoke-emulator.sh
 Первая комната использует небольшие фрагменты пола, стены и потолка из
 `screenshots.png`; это предварительная реконструкция, а не точная копия карты.
 Правовой статус исходного коллажа и изображённых ресурсов не установлен.
+
+The first chapter includes two optional expanded laboratory wings; the second
+is a new reference-inspired metro station, tunnel and breach. It is a fan
+reconstruction, not an extracted original map. Later chapters and various
+sprites, sounds and models still contain inherited or uncertain-provenance
+assets: replacement is ongoing, not complete. See `docs/SESSION_PROGRESS.md`
+and `assets/textures/README.md` for test scope and asset sources.
