@@ -23,6 +23,7 @@ python3 tests/check_test_room.py
 python3 tests/check_crawler.py
 
 python3 tests/check_lab_entry.py
+python3 tests/check_metro_level.py
 
 python3 tests/check_thin_zombie.py
 

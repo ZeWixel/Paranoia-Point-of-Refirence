@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Hand-authored low-poly zombie with two poses and an original 128px atlas.
+"""Hand-authored low-poly zombie with eight poses and a reference-derived atlas.
 
-Reference: user-provided Paranoia classic zombie image. Geometry and artwork
-are constructed here; the reference image is not embedded or sampled.
+Geometry is original. The atlas uses small crops from the zombie in the
+user-provided screenshots.png, with necessarily limited source detail.
 """
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -44,48 +44,50 @@ d.line((99,4,107,14,124,5),fill=(52,51,45),width=2)
 for i in range(24):
     x=rng.randrange(0,64);y=rng.randrange(64,128)
     d.line((x,y,min(63,x+rng.randrange(1,9)),min(127,y+rng.randrange(2,12))),fill=(48,52,47))
+# Sample directly from the in-game figure. The inset rectangles avoid the
+# crosshair and background as far as the tiny source allows. Each is scaled
+# into the existing 64px atlas layout, preserving the model's UV contract.
+reference=Image.open(root/'screenshots.png').convert('RGB')
+for box, xy in [((87,367,104,389),(0,0)),
+                ((83,391,106,419),(64,0)),
+                ((82,427,105,465),(0,64)),
+                ((65,410,72,426),(64,64))]:
+    atlas.paste(reference.crop(box).resize((64,64),Image.Resampling.LANCZOS),xy)
 atlas.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(root/'res/classic_zombie.bmp','BMP')
 
-def mesh(phase):
-    vertices=[]; uv=[]; tris=[]
-    def quad(points, tile):
-        i=len(vertices);vertices.extend(points)
-        x=(tile%2)*128+4; y=(tile//2)*128+4
-        uv.extend([(x,y+120),(x+120,y+120),(x+120,y),(x,y)])
-        tris.extend([(i,i+1,i+2),(i,i+2,i+3)])
-    def part(cx, y0, y1, w0, w1, d0, d1, z0, z1, front, side):
-        # two rectangular rings and six outward-facing faces
-        a=(cx-w0,y0,z0-d0); b=(cx+w0,y0,z0-d0); c=(cx+w0,y0,z0+d0); d=(cx-w0,y0,z0+d0)
-        e=(cx-w1,y1,z1-d1); f=(cx+w1,y1,z1-d1); g=(cx+w1,y1,z1+d1); h=(cx-w1,y1,z1+d1)
-        quad([d,c,g,h],front)  # front (+Z)
-        quad([b,a,e,f],side); quad([a,d,h,e],side); quad([c,b,f,g],side)
-        quad([e,h,g,f],side); quad([a,b,c,d],side)
-    # Height ~1800 world units, lanky silhouette, asymmetric gait.
-    part(0,750,1370,210,245,105,120,0,0,1,1)      # jacket torso
-    part(0,1370,1490,75,80,70,75,0,0,3,3)          # neck
-    part(0,1490,1770,115,130,90,110,0,0,0,3)       # bald head
-    for sign in (-1,1):
-        armz=sign*phase*50
-        part(sign*300,880,1350,72,85,80,88,armz,0,1,1)
-        part(sign*305,735,880,65,70,70,75,armz,armz,3,3)
-        legz=-sign*phase*65
-        part(sign*115,390,760,90,105,90,95,legz,0,2,2)
-        part(sign*115,90,390,75,88,75,85,legz,legz,2,2)
-        part(sign*115,0,90,78,75,105,75,legz+25,legz,3,3)
-    return vertices,uv,tris
-frames=[mesh(-1),mesh(1)]
-allv=[v for vs,_,_ in frames for v in vs]
-lo=tuple(min(v[i] for v in allv) for i in range(3));hi=tuple(max(v[i] for v in allv) for i in range(3))
-out=bytearray(b'3D2\0')+struct.pack('>Hff6hH',0,256.,256.,*lo,*hi,len(frames))
-for vertices,uv,tris in frames:
-    low=tuple(min(v[i] for v in vertices) for i in range(3)); high=tuple(max(v[i] for v in vertices) for i in range(3))
-    axes=[high[i]-low[i]<256 for i in range(3)]
-    out+=struct.pack('>I6hH',2,*low,*high,len(vertices))
-    for v in vertices:
-        for i in range(3): out+=struct.pack('>b',v[i]-low[i]-128) if axes[i] else struct.pack('>h',v[i])
-    for t in uv:out+=struct.pack('>2h',*t)
-    out+=struct.pack('>HHHHH',0,len(tris),1,0,len(tris))
-    for tri in tris:
-        for index in tri:out+=struct.pack('>B' if len(vertices)<=256 else '>H', index)
-(root/'res/classic_zombie.3d2').write_bytes(out)
-print('Generated original low-poly classic zombie with two gait poses')
+# Eight shared-topology key poses: shoulder sway, elbow bends, knees and
+# staggered foot lift. The motion is baked to avoid per-frame allocations.
+import math
+from enemy_mesh import Mesh, write
+
+def mesh(phase, attack=0):
+    m=Mesh()
+    sway=math.sin(phase)
+    twist=math.cos(phase)*14
+    bob=abs(sway)*16
+    # Tapered body and head. A separate neck prevents a cuboid silhouette.
+    m.segment((0,730+bob,-20),(0,1380+bob,15),195,245,95,125,1,8)
+    m.segment((0,1355+bob,15),(twist,1500+bob,25),75,78,65,75,3)
+    m.segment((twist,1470+bob,25),(twist,1770,35),100,118,85,100,3,8,face_tile=0)
+    for side in (-1,1):
+        swing=side*sway
+        # Limbs overlap at the joints while moving in opposite directions.
+        shoulder=(side*235,1325+bob,5)
+        elbow=(side*300,1060+bob+160*attack,-65+swing*95+150*attack)
+        wrist=(side*320,820+bob+350*attack,15+swing*155+370*attack)
+        hand=(side*320,735+bob+400*attack,45+swing*155+430*attack)
+        m.segment(elbow,shoulder,76,92,72,85,1)
+        m.segment(wrist,elbow,58,75,60,72,1)
+        m.segment(hand,wrist,55,61,55,60,3)
+        hip=(side*105,780+bob,-20)
+        knee=(side*120,415+bob,-swing*105)
+        foot=(side*120,85+max(0,swing)*45,-swing*190)
+        m.segment(knee,hip,86,103,78,95,2)
+        m.segment(foot,knee,72,86,67,78,2)
+        m.segment((side*120,55+max(0,swing)*45,foot[2]-75),
+                  (side*120,55+max(0,swing)*45,foot[2]+105),70,65,45,40,2)
+    return m
+frames=[mesh(2*math.pi*i/8) for i in range(8)]
+frames += [mesh(0, amount) for amount in (0, .45, 1, .35)]
+write(root/'res/classic_zombie.3d2',frames)
+print('Generated faceted classic zombie with gait and attack poses')

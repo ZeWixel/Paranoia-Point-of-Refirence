@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paint an original small crawler atlas: face, torn fatigues, wound, skin."""
+"""Build a small crawler atlas using samples from the provided screenshots."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 import random
@@ -37,5 +37,13 @@ for _ in range(160):
 for _ in range(100):
     x=rng.randrange(64,128);y=rng.randrange(64,128)
     d.point((x,y),fill=(103,60,49))
+# The crawler reference is tiny and viewed from above; the face and exposed
+# skin use the standing zombie in the same collage, not an invented face.
+reference=Image.open(root/'screenshots.png').convert('RGB')
+for box,xy in [((87,367,104,389),(0,0)),
+               ((584,392,600,414),(64,0)),
+               ((609,408,620,429),(0,64)),
+               ((65,410,72,426),(64,64))]:
+    im.paste(reference.crop(box).resize((64,64),Image.Resampling.LANCZOS),xy)
 im.quantize(colors=256,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE).save(root/'res/crawler.bmp','BMP')
 print('Generated original crawler atlas')

@@ -131,6 +131,13 @@ public abstract class Bot extends GameObject {
 		rot.y = (int) (MathUtils.atan2(posX, posZ, pos.x, pos.z) / 360f * (1 << 14));
 	}
 
+    /** Recheck at the actual impact, not just when the attack began. */
+    protected final boolean canHit(Player target, House house) {
+        return target != null && !target.isDead()
+            && character.distanceSquared(target.getCharacter()) <= sqr(character.getRadius() + target.getCharacter().getRadius()) * 1.2F
+            && visbilityCheck(house, target);
+    }
+
 	protected static long sqr(int val) {
 		return (long) val * val;
 	}

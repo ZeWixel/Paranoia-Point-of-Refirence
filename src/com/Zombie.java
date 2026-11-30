@@ -10,6 +10,7 @@ public final class Zombie extends Bot {
 	private static MeshData[] meshes;
 	
 	private int state = -1;
+    private int attackTick;
 	private Morphing anim;
 	private Player enemy = null;
 	private Vector3D targetPos = new Vector3D();
@@ -25,12 +26,15 @@ public final class Zombie extends Bot {
 	}
 
 	public Zombie(Vector3D pos) {
-		anim = new Morphing(meshes);
+		anim = new Morphing(meshes, true);
 		set(pos);
 	}
 
 	public final void set(Vector3D pos) {
 		super.set(pos);
+        state = -1;
+        attackTick = 0;
+        enemy = null;
 		setHp(maxHp);
 		setCharacterSize(modelHeight);
 	}
@@ -47,9 +51,11 @@ public final class Zombie extends Bot {
 		//Matrix var6 = getCharacter().getTransform();
 		//var6 = g3d.computeFinalMatrix(var6);
 		if(state == 1) {
-			anim.setFrame(getFrame() * 140);
+			anim.setFrame(getFrame() * 360);
 		} else if(state == 2) {
-			anim.setFrame(getFrame() * 140 * 5);
+			anim.setFrame(attackTick * 1024 / 3, 8, 4);
+        } else {
+            anim.setFrame(0);
 		}
 
 		//g3d.transformAndProjectVertices(animation.getMesh(), var6);
@@ -104,9 +110,10 @@ public final class Zombie extends Bot {
 			moveZ(140);
 		}
 
-		if(state == 2 && getFrame() % 4 == 0) {
-			enemy.damage(this, damageValue);
-		}
+        if (state == 2 && enemy != null) {
+            attackTick = (attackTick + 1) % 12;
+            if (attackTick == 6 && canHit(enemy, scene.getHouse())) enemy.damage(this, damageValue * 3);
+        } else attackTick = 0;
 
 	}
 

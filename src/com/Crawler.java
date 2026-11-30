@@ -1,19 +1,20 @@
 package com;
 
-/** Low, fast enemy with an original two-pose legless model. */
+/** Low, fast enemy with an original eight-pose legless model. */
 public final class Crawler extends Bot {
     private static MeshData[] meshes;
     private Morphing anim;
     private Player enemy;
     private Vector3D target = new Vector3D();
     private int state;
+    private int attackTick;
 
     public Crawler(Vector3D pos) {
         if (meshes == null) {
             Texture texture = Texture.createTexture("/crawler.bmp");
             meshes = MeshData.loadMeshes3D2("/crawler.3d2", texture.img, 256.0F, true, false);
         }
-        anim = new Morphing(meshes);
+        anim = new Morphing(meshes, true);
         set(pos);
     }
 
@@ -21,6 +22,7 @@ public final class Crawler extends Bot {
         super.set(pos);
         enemy = null;
         state = 0;
+        attackTick = 0;
         setHp(IniFile.createFromResource("/setting.txt").getInt("LIFE_ZOMBIE"));
         // Shot sphere centred low, but with enough radius to move quickly.
         character.set(400, 450);
@@ -34,7 +36,9 @@ public final class Crawler extends Bot {
     }
 
     public final void render(Renderer renderer) {
-        if (state != 0) anim.setFrame(getFrame() * 260);
+        if (state == 1) anim.setFrame(getFrame() * 470);
+        else if (state == 2) anim.setFrame(attackTick * 1024 / 3, 8, 4);
+        else anim.setFrame(0);
         renderer.addMesh(anim.getMesh(), character.getPosition(), character.getRotation());
         renderBlood(renderer, 700);
     }
@@ -59,7 +63,10 @@ public final class Crawler extends Bot {
             }
         }
         if (state == 1) moveZ(260);
-        if (state == 2 && enemy != null && getFrame() % 7 == 0) enemy.damage(this, 2);
+        if (state == 2 && enemy != null) {
+            attackTick = (attackTick + 1) % 12;
+            if (attackTick == 6 && canHit(enemy, scene.getHouse())) enemy.damage(this, 3);
+        } else attackTick = 0;
     }
 
     // Already prone; do not rotate the corpse through the floor.

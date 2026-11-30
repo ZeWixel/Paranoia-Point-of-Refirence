@@ -30,10 +30,10 @@ final class StoryScreen extends GUIScreen {
         String script = MeshData.getStringFromResource((main.isRussian() ? "/story_ru" : "/story") + levelNumber + ".txt");
         if (script == null || script.length() == 0) script = "FIND THE EXIT.";
         pages = MeshData.cutOnStrings(script, '|');
-        // Only the authored first chapter currently has a matching preview.
-        if (levelNumber == 1) {
+        // Authored chapters have their own reference-based previews.
+        if (levelNumber == 1 || levelNumber == 2) {
             try {
-                Image original = Image.createImage("/preview1.png");
+                Image original = Image.createImage("/preview" + levelNumber + ".png");
                 int maxW = Math.max(1, getWidth() - 20), maxH = Math.max(1, getHeight() * 2 / 5);
                 float scale = Math.min(1.0f, Math.min((float)maxW / original.getWidth(), (float)maxH / original.getHeight()));
                 preview = Arsenal.resize(original, Math.max(1, (int)(original.getWidth() * scale)),
